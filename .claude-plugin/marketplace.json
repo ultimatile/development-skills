@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "End-to-end development workflow skills for Claude Code — research, implement, review, PR",
-    "version": "2026.11.15"
+    "version": "2026.11.16"
   },
   "plugins": [
     {
@@ -18,6 +18,7 @@
       "skills": [
         "./skills/research-and-implement",
         "./skills/research",
+        "./skills/tabulate-failure-scenarios",
         "./skills/implement",
         "./skills/read-issue",
         "./skills/codex-plan-review",
