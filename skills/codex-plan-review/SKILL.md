@@ -17,7 +17,7 @@ Gather first:
 
 - The implementation plan (from the current conversation)
 - The list of repository files Codex should read before evaluating
-- When the plan carries a Failure scenarios section as `tabulate-failure-scenarios` defines it, that skill's scenario definitions; also, as far as the run holds them, the plan's scenario records and the hypotheses the investigation behind the plan confirmed
+- When the plan carries `research`'s Failure scenarios section, `tabulate-failure-scenarios`'s scenario definitions; also, as far as the run holds them, the plan's scenario records and the hypotheses the investigation behind the plan confirmed
 - 2–4 specific evaluation questions (not "what do you think?")
 
 Template:
