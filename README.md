@@ -9,6 +9,7 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 | Skill | Description |
 | -- | -- |
 | `research` | Hypothesis-driven investigation under the four-state decision discipline (confirmed / rejected / inconclusive / deferred). Classifies hypotheses as empirical (probe-verified) vs derivational (deduced in main context); posts the resulting plan as a comment on a single-scope issue, and files an umbrella sub-issue or a new issue carrying it through `file-issue`. |
+| `tabulate-failure-scenarios` | Single source of truth for the Failure scenarios section formed for a change: what its rows record, which failure scenarios get a guard, and the fresh-context review that checks the section. |
 | `codex-plan-review` | Review the implementation plan with Codex against the actual codebase before coding |
 | `implement` | Execute a plan with drift surfacing and done-check before completion. Reads the plan from the sub-issue body (umbrella-spawned) or comments (single-scope). |
 | `research-and-implement` | End-to-end wrapper that runs `research` (Phase 1) then `implement` (Phase 2), with a branch and root baseline gate up front. |
