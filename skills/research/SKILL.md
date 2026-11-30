@@ -114,7 +114,7 @@ Merge Step 2's results into a single plan with the following sections.
 
 ### Failure scenarios
 
-Invoke `tabulate-failure-scenarios` and write this section first as it directs, describing the change to its review by the changes you intend the plan to make and the hypotheses Step 2 confirmed. Design the Plan body against the section as that review leaves it.
+Invoke `tabulate-failure-scenarios` and write this section first as it directs, describing the change to its review by the changes you intend the plan to make, and handing it the hypotheses Step 2 confirmed. Design the Plan body against the section as that review leaves it.
 
 ### Hypotheses
 

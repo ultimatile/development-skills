@@ -27,4 +27,4 @@ The **scenario definitions** are this file's definitions of the run, of a failur
 
 ## Procedure
 
-Write the section first. Then dispatch a fresh-context subagent once, with the section as written, the scenario definitions, the scenario records, the change as the caller describes it, the caller's task, and the repository path. Ask it whether the section is accurate for the change, and whether any Handling contradicts how the system is actually used. Revise the section by each point it raises that is correct.
+Write the section first. Then dispatch a fresh-context subagent once, with the section as written, the scenario definitions, the scenario records, the change as the caller describes it, the hypotheses the caller's investigation confirmed, the caller's task, and the repository path. Ask it whether the section is accurate for the change, and whether any Handling contradicts how the system is actually used. Revise the section by each point it raises that is correct.
