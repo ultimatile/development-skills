@@ -64,7 +64,7 @@ For PR `k` in the sequence (each PR is one or more units):
    "${CLAUDE_SKILL_DIR}/../run-codex/scripts/run-codex.sh" review --base <last-unit-approve-SHA>
    ```
 
-   Run it with a 600000 ms Bash timeout. When its status line reads `completed`, triage the file its `result:` line names; otherwise, report what the script printed to the user and wait for their direction. The baseline starts as the integration branch tip when PR `k` begins; advance it to the last approved SHA after each unit. Triage P1 / P2 findings at this gate before continuing to the next unit.
+   Run it with a 600000 ms Bash timeout. When its status line reads `completed`, triage the findings in the file its `result:` line names under `finding-triage`, recording each one's validity and response; otherwise, report what the script printed to the user and wait for their direction. The baseline starts as the integration branch tip when PR `k` begins; advance it to the last approved SHA after each unit. Triage P1 / P2 findings at this gate before continuing to the next unit.
 
    **Committing past a workspace-wide pre-commit hook.** A hook that lints the whole workspace (e.g. a project-wide type/lint check) will fail by design on a `pr<k>/...` branch — downstream components scheduled for a later PR are still on the old API. Skip only that one workspace-coherence hook (e.g. `SKIP=<workspace-lint-hook> git commit ...`) after confirming the per-component test and lint gates both pass, and note the skip rationale in the commit body. Do NOT use `--no-verify`; it also drops formatting and line-count hooks, which remain binding.
 
@@ -106,4 +106,4 @@ Record at minimum, and include the per-unit codex review step explicitly in the 
 - Latest unit-approved SHA (baseline for the next per-unit review).
 - Integration branch tip SHA captured on entering the final integration → main section (root for that section's per-commit audits).
 - PR sequence with per-PR status (planned / in-progress / merged-to-integration / pending-final).
-- Open codex findings carried over (per-unit P1 / P2 deferred with rationale).
+- Open codex findings carried over (per-unit P1 / P2, each with its slug as `finding-triage` defines it, and its rationale).

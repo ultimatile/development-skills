@@ -6,7 +6,8 @@
 #
 # Input (one JSON object per line; blank lines are skipped):
 #   {"id": <head_id>, "disposition": <slug>, "body": <str>}
-#     disposition  lowercase words joined by single hyphens
+#     disposition  lowercase words joined by single hyphens, other than
+#                  `actionable` and `valid`
 #     body         one non-blank line, without `<!--`
 #
 # Each reply is built as
@@ -18,6 +19,13 @@
 # and passed to `gh-post reply-inline`, which keeps the marker as the last
 # line, where list-pr-threads.sh reads the slug back. A line whose disposition
 # or body breaks these terms exits 2 before anything is sent.
+#
+# The two excluded slugs are a fixed rule about markers, not a check of the
+# finding-triage vocabulary: `actionable` is retired, and `valid` never marks a
+# reply, since a valid finding's slug is its response. The slug comes from an
+# agent's triage that nothing else checks, so a reply carrying either would
+# otherwise be posted. list-pr-threads.sh still reads both from markers posted
+# earlier.
 
 set -euo pipefail
 
@@ -33,6 +41,11 @@ n=0
 while IFS= read -r line || [[ -n "$line" ]]; do
   n=$((n + 1))
   [[ -z "${line//[[:space:]]/}" ]] && continue
+  slug=$(jq -r 'objects | .disposition | strings' <<<"$line" 2>/dev/null || true)
+  if [[ "$slug" == actionable || "$slug" == valid ]]; then
+    echo "error: line $n: \`$slug\` is not a reply marker slug: \`actionable\` is retired, and a valid finding's slug is its response" >&2
+    exit 2
+  fi
   if ! jq -ce '
       select(
         (.disposition | type == "string" and test("\\A[a-z]+(-[a-z]+)*\\z"))

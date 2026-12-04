@@ -36,7 +36,7 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 | Skill | Description |
 | -- | -- |
 | `stage-commit-push` | Stage, generate conventional commit message, commit, and push |
-| `finding-triage` | Single source of truth for per-finding review-triage dispositions and for selecting the response to an actionable finding, which the review and audit skills apply by reference |
+| `finding-triage` | Single source of truth for per-finding review triage — the validity and the response a finding is given, and how its response is selected — which the review and audit skills apply by reference |
 | `diff-root` | Single source of truth for the diff root — the ref a change is measured from. Holds the consumer contract, where the root comes from, and the per-command range conversion. Root-using skills and their callers apply this definition by reference. |
 | `codex-review` | Run OpenAI Codex review with triage before PR creation |
 | `run-codex` | Run a Codex prompt or review non-interactively and report its outcome, the model that served it, and its result file |

@@ -53,20 +53,20 @@ Copilot reviews see the diff and file contents but lack project-specific knowled
 For each finding:
 
 1. **Cross-check** against what you already know from the current conversation — code you've read, tests you've run, decisions made with the user
-2. **Classify** under the `finding-triage` SSOT dispositions, applying each per its definition there — typically `actionable`, `false-positive`, or `uncertain-validity`
+2. **Classify** under the `finding-triage` SSOT, recording each finding's validity and response per their definitions there — typically `valid`, `false-positive`, or `uncertain-validity` for the validity
 3. **Present the triage** to the user — don't dump raw review output
 
 ## Respond to review
 
-Each Copilot finding lives on an inline thread; that thread is the unit of response. Each reply carries the disposition its finding now holds, by its `finding-triage` slug, and a body of one or two sentences, on one line and without `<!--`, stating the reasoning and what the run will do about the finding. `reply-threads.sh` writes the slug at the front of the reply; do not begin the body with it.
+Each Copilot finding lives on an inline thread; that thread is the unit of response. Each reply carries its finding's slug, as `finding-triage`'s **The finding's slug** defines it, and a body of one or two sentences, on one line and without `<!--`, stating the reasoning and what the run will do about the finding. `reply-threads.sh` writes the slug at the front of the reply; do not begin the body with it.
 
-The requirement `gh-body-conventions` § Exclusions places on a body's tokens binds each reply as it binds a body, except that a `finding-triage` disposition slug may stand as a bare name whichever repository the pull request is in.
+The requirement `gh-body-conventions` § Exclusions places on a body's tokens binds each reply as it binds a body, except that a `finding-triage` slug may stand as a bare name whichever repository the pull request is in.
 
 A thread is due a reply when all of these hold:
 
 - the run has triaged its finding;
-- the thread's `disposition` in the `list-pr-threads.sh` listing is not the disposition the finding now holds, `null` included;
-- the finding is not `actionable`, or its fix is pushed.
+- the thread's `disposition` in the `list-pr-threads.sh` listing is not the finding's slug, `null` included; two slugs that both name a local edit, as `finding-triage` reads them, count as the same;
+- the finding's response is not a local edit, or its fix is pushed.
 
 Reply within each due thread via `reply-threads.sh` — a single batch covers every due thread:
 

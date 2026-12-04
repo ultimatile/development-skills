@@ -33,7 +33,7 @@ Determine: artifact kind (`issue` / `pr`), target repo (e.g., `owner/repo`) and 
 ${CLAUDE_SKILL_DIR}/body-math-scan.sh "$BODY_FILE"
 ```
 
-Exit 0 = clean, 1 = hits found (printed as `line:match`), 2 = usage / environment error. It flags the raw Unicode math glyphs, the `\operatorname` macro, inline math `` $`...`$ `` neutralized by an enclosing code span, and the `$$` delimiter. For a Unicode-glyph or `\operatorname` hit: a hit in the text its `gh-body-conventions` § Math rule prohibits it in → ⚠; any other hit → ⊘ N/A, judged by main-context inspection. For a code-span-neutralized inline-math hit, judge intent in main context: math a copied display form silently neutralized → ⚠ (fix); a legitimate literal `` $`...`$ `` shown as code or data → ⊘ N/A with a one-line justification. For a `$$` hit, judge each `$$` on the line: one that main-context inspection shows GitHub does not render as a math delimiter → ⊘ N/A; any other → ⚠. The `$$` formed where one `` $`...`$ `` span closes directly before the next opens is not a math delimiter: GitHub renders the two spans as inline math.
+Exit 0 = clean, 1 = hits found (printed as `line:match`), 2 = usage / environment error. It flags the raw Unicode math glyphs, the `\operatorname` macro, inline math `` $`...`$ `` neutralized by an enclosing code span, and the `$$` delimiter. For a Unicode-glyph or `\operatorname` hit: a hit in the text its `gh-body-conventions` § Math rule prohibits it in → ⚠; any other hit → ⊘ N/A, judged by main-context inspection. For a code-span-neutralized inline-math hit, judge intent in main context: math a copied display form silently neutralized → ⚠; a legitimate literal `` $`...`$ `` shown as code or data → ⊘ N/A with a one-line justification. For a `$$` hit, judge each `$$` on the line: one that main-context inspection shows GitHub does not render as a math delimiter → ⊘ N/A; any other → ⚠. The `$$` formed where one `` $`...`$ `` span closes directly before the next opens is not a math delimiter: GitHub renders the two spans as inline math.
 
 ### 3. Cold-reader audit (fresh-context subagent)
 
@@ -75,7 +75,7 @@ Do NOT browse the repo or run tools. Judge from the body text alone.
 
 ### 4. Merge and gate
 
-Combine the math-scan hit (if any) and the cold-reader report into a single status. Judge each cold-reader ⚠ in main context against `gh-body-conventions` § Exclusions, and take the `finding-triage` SSOT's `actionable` / `false-positive` split from that judgment. An actionable hit takes the edit `finding-triage`'s response selection picks; where that is `fix-in-place` on a sentence that points at another text, the content is whichever of § Exclusions' two forms the claim at issue selects. A hit carrying both kinds is two findings here, one per kind, each taking its own disposition and fix.
+Combine the math-scan hits (if any) and the cold-reader report into a single status, and triage each ⚠ under `finding-triage`, recording its validity and response as that skill's **Recording the fields** states. Judge each cold-reader ⚠ in main context against `gh-body-conventions` § Exclusions, and take its validity, `valid` or `false-positive`, from that judgment. Where a valid hit's response is `fix-in-place` on a sentence that points at another text, the content is whichever of § Exclusions' two forms the claim at issue selects. A hit carrying both kinds is two findings here, one per kind, each with its own validity, response and fix.
 
 Settle the second kind by checking that the referent is where an external reader, as § Exclusions defines one, would find it — not by reading the token. § Exclusions' exemption for a repo-relative path the body proposes to create applies first. Where the referent must be, by the token's form:
 
@@ -84,12 +84,12 @@ Settle the second kind by checking that the referent is where an external reader
 - a published identifier: at its resolver.
 - a URL: at itself.
 
-A token whose referent is there is a `false-positive`; one whose referent is not is `actionable`. A token of any other form — a bare name, a placeholder, a local path — is judged on § Exclusions' bar directly.
+A token whose referent is there is a `false-positive`; one whose referent is not is `valid`. A token of any other form — a bare name, a placeholder, a local path — is judged on § Exclusions' bar directly.
 
-- **True positive** (`actionable`) — fix before proceeding.
+- **Valid** — take it as its triage directs before proceeding.
 - **False positive due to missing context** — record explicitly why (e.g., the token resolved, or it is a bare name the target repo holds). Where one rule disposes of several hits, record them together and name that rule once. Per `finding-triage`, false-positive classification is itself a triage step the user can challenge; do not silently override.
 
-Any unresolved ⚠ blocks the caller's next step. Return the report; the caller revises the draft, re-discharges its evidence claims, and re-runs `gh-body-audit`. Iterate until clean, or each remaining ⚠ is closed, as `finding-triage` defines closed; a closed ⚠ does not block.
+Any unresolved ⚠ blocks the caller's next step. Return the report, each ⚠ with its triage; the caller takes each ⚠ as its triage directs, re-discharges the draft's evidence claims, and re-runs `gh-body-audit`. Iterate until clean, or each remaining ⚠ is closed, as `finding-triage` defines closed; a closed ⚠ does not block.
 
 ## What this skill does NOT do
 

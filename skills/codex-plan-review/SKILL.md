@@ -102,12 +102,12 @@ Otherwise, report what the script printed to the user and wait for their directi
 
 ### 3. Triage the feedback
 
-Codex evaluates the plan against the code it reads, but lacks project context (design decisions, scope constraints, YAGNI boundaries). Classify each finding under the `finding-triage` SSOT dispositions. The cases that recur in plan review:
+Codex evaluates the plan against the code it reads, but lacks project context (design decisions, scope constraints, YAGNI boundaries). Classify each finding under the `finding-triage` SSOT, recording its validity and response. The validities that recur in plan review:
 
-- **`actionable`**: a real design flaw that would cause bugs or incorrect behavior
+- **`valid`**: a real design flaw that would cause bugs or incorrect behavior
 - **`false-positive`**: a concern that doesn't apply given project constraints (e.g., suggesting generalization when only one case exists)
 
-A finding whose resolution opens a design question the plan did not settle is `opens-a-question` → fold it back into the research that produced the plan rather than spot-patching the plan text.
+A finding whose resolution opens a design question the plan did not settle takes response `opens-a-question` → fold it back into the research that produced the plan rather than spot-patching the plan text.
 
 Whatever the `<failure_scenarios>` block asks Codex to report is triaged as a finding under `finding-triage`, wherever in the output it appears.
 
@@ -115,7 +115,7 @@ Present the triage to the user, not the raw output.
 
 ### 4. Update the plan
 
-Take each finding that is not closed, as `finding-triage` defines closed, as its disposition directs; for an `actionable` finding, that is revising the plan in the conversation. If the plan was revised, re-present it to the user for approval. Re-run Codex on the revised plan only when the revision meaningfully invalidates the prior verdict — e.g., switching to an alternative approach, invariant promotion (a symptom-level finding turned out to require an invariant-level rewrite), or scope shift. This is the triage author's call: Codex returns incremental judgments on the plan as presented, not fundamental-vs-incremental classifications of subsequent revisions, so its verdict label is not a proxy for this decision. Pure in-scope condition incorporation or a single P2 / P3 patch does not warrant re-running. See `research`'s Plan review gate for a caller-imposed loop using this trigger.
+Take each finding that is not closed, as `finding-triage` defines closed, as its triage directs; for a finding whose response is a local edit, that is revising the plan in the conversation. If the plan was revised, re-present it to the user for approval. Re-run Codex on the revised plan only when the revision meaningfully invalidates the prior verdict — e.g., switching to an alternative approach, invariant promotion (a symptom-level finding turned out to require an invariant-level rewrite), or scope shift. This is the triage author's call: Codex returns incremental judgments on the plan as presented, not fundamental-vs-incremental classifications of subsequent revisions, so its verdict label is not a proxy for this decision. Pure in-scope condition incorporation or a single P2 / P3 patch does not warrant re-running. See `research`'s Plan review gate for a caller-imposed loop using this trigger.
 
 ## What Codex is bad at in plan review
 

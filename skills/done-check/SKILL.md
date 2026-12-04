@@ -184,10 +184,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
    Main context's contextual-lane rows take no such check. That holds whatever the report shape, delta runs included.
 
-   For each ⚠ from either subagent, decide — this is the `finding-triage` SSOT's `actionable` / `false-positive` split applied to a fresh-context audit concern:
-
-   - **True positive** (`actionable`) — fix before proceeding (same as a main-context ⚠).
-   - **False positive due to missing context** — note explicitly why (e.g., "the input this row says is unhandled is ruled out by a constraint established in conversation"); the subagent's literal interpretation is wrong because it lacked context, but this should be rare and worth paper-trailing. Per `finding-triage`, do NOT silently override — false-positive classification is itself a triage step that the user can challenge.
+   Triage, under `finding-triage`, every concern a ⚠ row reports, whatever its source, and every cross-cutting concern. Each concern records its own validity and response as that skill's **Recording the fields** states — in the row's Note, or beside the cross-cutting concern — so a row reporting two concerns carries two triages. A subagent's ⚠ given validity `false-positive` notes explicitly why (e.g., "the input this row says is unhandled is ruled out by a constraint established in conversation"): the subagent's literal interpretation is wrong because it lacked context, but this should be rare and worth paper-trailing. Per `finding-triage`, do NOT silently override — false-positive classification is itself a triage step that the user can challenge.
 
    The rule clause a subagent row quotes is what main context judges the ⚠ against, and in step 5 what it fixes against, for every row whose body step 2 forbids this audit to load into main context. `ported-code-attribution` falls outside that: step 3 opens its body here. When a row that needs a quoted clause carries none, re-dispatch that auditor once with its prompt unchanged; its return replaces the first, as an unmatched coverage check's does. If the replacing return raises the same ⚠ and still quotes no clause, leave the row ⚠ with that noted, and close it through step 5 like any other.
 
@@ -195,7 +192,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
    **Cross-cutting concerns.** Each auditor also returns concerns spanning several items. They are not rows and do not enter the row domain, but step 5 binds them exactly as it binds a ⚠ row. Report them under the table.
 
-5. If any ⚠ remains, fix before proceeding. State concretely what will change. Do not proceed until each concern is resolved or closed, as `finding-triage` defines closed. A deferral closes the concern's handling, not its verdict: the row stays ⚠ with the deferral recorded in its Note.
+5. If any ⚠ remains, take each concern as its triage directs before proceeding. State concretely what will change. Do not proceed until each concern is resolved or closed, as `finding-triage` defines closed. A deferral closes the concern's handling, not its verdict: the row stays ⚠ with the deferral recorded in its Note.
 
 6. Report the audit table, followed by any cross-cutting concerns and their triage. Only a run that reaches this step emits a table at all: every halt above — a rule set that is not under `<SKILLS_DIR>`, a coverage check still unmatched after its re-dispatch — ends the run without one, however many such halts the steps above come to hold. Delta mode narrows this report rather than removing it (below).
 
@@ -206,7 +203,7 @@ self-audit: <commit-range or "uncommitted">
 
 | Item                          | Result | Evidence                                | Note                                           |
 |-------------------------------|--------|-----------------------------------------|------------------------------------------------|
-| invariant-derivation          | ⚠      | read: src/foo.rs:42                     | <what's wrong / what to fix>                   |
+| invariant-derivation          | ⚠      | read: src/foo.rs:42                     | valid, fix-in-place (<why load-bearing>): <what's wrong / what to fix> |
 | behavior-coverage             | ✅     | cargo test (incl. error_path tests)     |                                                |
 | test-execution                | ✅     | cargo test: 84 passed, 0 failed         |                                                |
 | docstring-drift               | ⊘ N/A  |                                         | diff is text-only; no behavior change          |
@@ -229,4 +226,4 @@ Against that baseline, report:
 
 This is the exception to the row domain above: a delta report carries only these rows, not one per indexed item.
 
-A disposition the baseline records carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged. Anything else is a new ⚠ and takes fresh triage, however the verdict reads. Keying on the verdict alone would let a fresh concern inherit a deferral granted to a different one.
+A triage the baseline records carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged — and its local edit, if it named one, has not been made. Anything else is a new ⚠ and takes fresh triage, however the verdict reads. Keying on the verdict alone would let a fresh concern inherit a deferral granted to a different one.

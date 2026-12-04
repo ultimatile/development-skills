@@ -1,6 +1,6 @@
 ---
 name: review-telemetry
-description: Append a normalized per-run record of reviewer-gate performance (findings, dispositions, duplicates, cost) to the local telemetry log after a review pipeline run finishes.
+description: Append a normalized per-run record of reviewer-gate performance (findings and their triage, duplicates, cost) to the local telemetry log after a review pipeline run finishes.
 ---
 
 # Review Telemetry
@@ -35,7 +35,7 @@ Reconstruct from the current conversation's triage records, from `git` / `gh` fo
 
   The read covers one session, so it settles these fields only for a run whose loops all ran in it. A run resumed in a later session — the loops that answered an earlier gate ran before this transcript begins — has loops it never saw, and a single-valued column says nothing about them: there the fields are `null` with `gaps` naming which loops fell outside. A gate that ran elsewhere does not put the loops outside, since the triage and fixes answering it still run here. Judge that from the run's own history, which the recording session has.
 
-- per gate: iterations run, config that varied (e.g. `/code-review` effort), the reviewer model per the normalization rules below, and every triaged finding with its disposition. `iterations` and per-gate false-positive count are the cost proxies. Do not record wall-clock — gate elapsed time is reconstructed after the run, so a duration nobody clocked at execution time is unrecoverable, and it conflates compute with external-service poll-wait (Copilot arrives async) and human approval-wait, which say nothing about the gate's own cost.
+- per gate: iterations run, config that varied (e.g. `/code-review` effort), the reviewer model per the normalization rules below, and every triaged finding with its slug, as `finding-triage`'s **The finding's slug** defines it. `iterations` and per-gate false-positive count are the cost proxies. Do not record wall-clock — gate elapsed time is reconstructed after the run, so a duration nobody clocked at execution time is unrecoverable, and it conflates compute with external-service poll-wait (Copilot arrives async) and human approval-wait, which say nothing about the gate's own cost.
 
 - per finding, three distinct gate relations:
 
@@ -74,7 +74,7 @@ Reconstruct from the current conversation's triage records, from `git` / `gh` fo
         {
           "topic": "stale-docstring",
           "summary": "one-line description of the finding",
-          "disposition": "actionable",
+          "disposition": "fix-in-place",
           "duplicate_of_gate": null,
           "topic_opened_by": "code-review",
           "injected_at_gate": null
@@ -99,7 +99,7 @@ Normalization rules:
 - `gates[].gate` slugs: `done-check`, `code-review`, `codex-review`, `copilot-pr`. One entry per gate, however many times it ran.
 - Records predating the CodeRabbit lane's retirement carry values from it: the gate slug `coderabbit-pr`, and the `pipeline` values `review-pipeline-coderabbit` and `coderabbit-review`. They are history — read them, never write them. `coderabbit-pr`'s counts end at the retirement; a reader who takes that ending for a gate that went quiet misreads it.
 - `review-pipeline` no longer invokes `copilot-review`. A record of a run through the current `review-pipeline`, whatever its `pipeline` value, lacks `copilot-pr` unless the run invoked `copilot-review` on its own, while a record of an earlier run through it carries the gate or, where the gate was skipped, names it in `gaps`; the skipped-gate rule below is what tells the two absences apart. A reader who takes either absence for a gate that went quiet misreads it.
-- `findings[].disposition` uses the `finding-triage` SSOT slugs verbatim; that file's catalogue is the value set.
+- `findings[].disposition` is the slug the finding's triage recorded, verbatim. A finding triaged under `finding-triage`'s two fields is recorded with the finding's slug as that file defines it. A finding triaged under the earlier single slot keeps that value, `actionable` included, whenever it is recorded, and is read per the same section. A `valid` finding whose triage recorded no response is `null`, per **Do not fabricate**.
 - `findings[].topic` is a short kebab-case slug at **class level**, reused across gates and runs for grouping; per-variant detail goes in the one-sentence `summary`. Splitting one class into per-variant slugs breaks every topic aggregation.
 - `duplicate_of_gate` and `topic_opened_by` are written per their definitions in **Collect the run's facts**. Never encode class recurrence in `duplicate_of_gate` — that conflation is exactly what the two fields exist to prevent.
 - `injected_at_gate` is written per its definition in **Collect the run's facts**. `plan-actual-drift` is the reserved class-level `topic` for a finding where the implementation diverged from the research plan. **Do not derive an escape-distance — how many gates had the defect in front of them and missed it — from this record.**
@@ -147,39 +147,44 @@ chflags uappnd <log>
 Aggregation one-liners for later analysis sessions. One derivation is prohibited; see the `injected_at_gate` normalization rule.
 
 ```bash
-# Instance-level penetration: new actionable defects each gate added
-jq -r '.gates[] | .gate as $g | .findings[] | select(.disposition == "actionable" and .duplicate_of_gate == null) | $g' \
+# The local edits `finding-triage` names, plus the earlier single-slot `actionable`, which
+# reads as a local edit of unrecorded kind. The queries that need it take it with --argjson,
+# so a query run without this line prints jq's --argjson error instead of a short count.
+local_edits='["actionable","fix-in-place","generalize","delete","deduplicate"]'
+
+# Instance-level penetration: new local-edit defects each gate added
+jq -r --argjson le "$local_edits" '.gates[] | .gate as $g | .findings[]? | select((.disposition | IN($le[])) and .duplicate_of_gate == null) | $g' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # Topic novelty: new defect classes each gate opened
-jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[] | select(.topic_opened_by == $g) | [$g, .topic] | @tsv' \
+jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[]? | select(.topic_opened_by == $g) | [$g, .topic] | @tsv' \
   ~/.claude/review-telemetry/runs.jsonl | sort -u | cut -f1 | uniq -c
 
 # Unswept-class pressure: instances of a class an earlier gate opened but did not exhaust
 # (high counts indicate the opening gate or the fix loop under-generalizes)
-jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[] | select(.topic_opened_by != $g and .duplicate_of_gate == null) | "\($g) <- \(.topic_opened_by) [\(.topic)]"' \
+jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[]? | select(.topic_opened_by != $g and .duplicate_of_gate == null) | "\($g) <- \(.topic_opened_by) [\(.topic)]"' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # False-positive count per gate (the triage-cost signal)
-jq -r '.gates[] | .gate as $g | .findings[] | select(.disposition == "false-positive") | $g' \
+jq -r '.gates[] | .gate as $g | .findings[]? | select(.disposition == "false-positive") | $g' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # Runs where a PR-side gate surfaced anything novel
 # `-pr$` spans both PR-side gates, the retired `coderabbit-pr` included; swap it for
 # `.gate == "copilot-pr"` when the question is about that gate alone
-jq -c 'select(any(.gates[] | select(.gate | test("-pr$")) | .findings[]; .duplicate_of_gate == null))' \
+jq -c 'select(any(.gates[] | select(.gate | test("-pr$")) | .findings[]?; .duplicate_of_gate == null))' \
   ~/.claude/review-telemetry/runs.jsonl
 
-# Actionable fix-induced regressions per injecting gate (the regeneration signal)
-jq -r 'select(.schema >= 3) | .gates[].findings[]
-  | select(.disposition == "actionable" and .injected_at_gate != null and .duplicate_of_gate == null)
+# Local-edit fix-induced regressions per injecting gate (the regeneration signal)
+jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[].findings[]?
+  | select((.disposition | IN($le[])) and .injected_at_gate != null and .duplicate_of_gate == null)
   | .injected_at_gate' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c | sort -rn
 
-# Actionable fix-loop-sourced plan drift, by injecting and surfacing gate; a recurring pair is the signal
+# Local-edit fix-loop-sourced plan drift, by injecting and surfacing gate; a recurring pair is the signal
 # to add a plan-conformance recheck after the fix loops
-jq -r 'select(.schema >= 3) | .gates[] | .gate as $g | .findings[]
-  | select(.disposition == "actionable" and .topic == "plan-actual-drift"
+jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[] | .gate as $g | .findings[]?
+  | select((.disposition | IN($le[])) and .topic == "plan-actual-drift"
            and .injected_at_gate != null and .duplicate_of_gate == null)
   | [.injected_at_gate, $g] | @tsv' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
