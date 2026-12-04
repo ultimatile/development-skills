@@ -222,7 +222,7 @@ Against that baseline, report:
 
 - every row whose verdict differs from it,
 - every ⚠ this audit raised that the baseline does not carry,
-- every ⚠ the baseline carries with a triage whose local edit has since been made,
+- every ⚠ this audit raised whose baseline triage named a local edit that has since been made,
 - every cross-cutting concern this audit returned.
 
 This is the exception to the row domain above: a delta report carries only these rows, not one per indexed item.
