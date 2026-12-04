@@ -65,7 +65,7 @@ The requirement `gh-body-conventions` § Exclusions places on a body's tokens bi
 A thread is due a reply when all of these hold:
 
 - the run has triaged its finding;
-- the thread's `disposition` in the `list-pr-threads.sh` listing is not the finding's slug, `null` included; two slugs that both name a local edit, as `finding-triage` reads them, count as the same;
+- the thread's `disposition` in the `list-pr-threads.sh` listing is not the finding's slug, `null` included; a listed `actionable`, which `finding-triage` reads as a local edit of unrecorded kind, counts as the same as any local edit;
 - the finding's response is not a local edit, or its fix is pushed.
 
 Reply within each due thread via `reply-threads.sh` — a single batch covers every due thread:

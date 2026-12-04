@@ -99,7 +99,7 @@ Normalization rules:
 - `gates[].gate` slugs: `done-check`, `code-review`, `codex-review`, `copilot-pr`. One entry per gate, however many times it ran.
 - Records predating the CodeRabbit lane's retirement carry values from it: the gate slug `coderabbit-pr`, and the `pipeline` values `review-pipeline-coderabbit` and `coderabbit-review`. They are history — read them, never write them. `coderabbit-pr`'s counts end at the retirement; a reader who takes that ending for a gate that went quiet misreads it.
 - `review-pipeline` no longer invokes `copilot-review`. A record of a run through the current `review-pipeline`, whatever its `pipeline` value, lacks `copilot-pr` unless the run invoked `copilot-review` on its own, while a record of an earlier run through it carries the gate or, where the gate was skipped, names it in `gaps`; the skipped-gate rule below is what tells the two absences apart. A reader who takes either absence for a gate that went quiet misreads it.
-- `findings[].disposition` is the slug the finding's triage recorded, verbatim: the record keeps what the triage gave, and does not act on the response, so `finding-triage`'s rule for re-selecting a response does not reach it. A finding triaged under `finding-triage`'s two fields is recorded with the finding's slug as that file defines it. A finding triaged under the earlier single slot keeps that value, `actionable` included, whenever it is recorded, and is read per the same section. A `valid` finding whose triage recorded no response, which `finding-triage` counts as not yet triaged, is still recorded, with `null`, per **Do not fabricate**.
+- `findings[].disposition` is the slug the finding's triage recorded, verbatim, read as `finding-triage`'s **Reading a finding's response** reads a record of the run's history. A finding triaged under `finding-triage`'s two fields is recorded with the finding's slug as that file defines it. A finding triaged under the earlier single slot keeps that value, `actionable` included, whenever it is recorded, and is read per `finding-triage`'s **The finding's slug**. A `valid` finding whose triage recorded no response, which `finding-triage` counts as not yet triaged, is still recorded, with `null`, per **Do not fabricate**.
 - `findings[].topic` is a short kebab-case slug at **class level**, reused across gates and runs for grouping; per-variant detail goes in the one-sentence `summary`. Splitting one class into per-variant slugs breaks every topic aggregation.
 - `duplicate_of_gate` and `topic_opened_by` are written per their definitions in **Collect the run's facts**. Never encode class recurrence in `duplicate_of_gate` — that conflation is exactly what the two fields exist to prevent.
 - `injected_at_gate` is written per its definition in **Collect the run's facts**. `plan-actual-drift` is the reserved class-level `topic` for a finding where the implementation diverged from the research plan. **Do not derive an escape-distance — how many gates had the defect in front of them and missed it — from this record.**
@@ -153,37 +153,37 @@ Aggregation one-liners for later analysis sessions. One derivation is prohibited
 local_edits='["actionable","fix-in-place","generalize","delete","deduplicate"]'
 
 # Instance-level penetration: new local-edit defects each gate added
-jq -r --argjson le "$local_edits" '.gates[] | .gate as $g | .findings[]? | select((.disposition | IN($le[])) and .duplicate_of_gate == null) | $g' \
+jq -r --argjson le "$local_edits" '.gates[] | .gate as $g | (.findings // [])[] | select((.disposition | IN($le[])) and .duplicate_of_gate == null) | $g' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # Topic novelty: new defect classes each gate opened
-jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[]? | select(.topic_opened_by == $g) | [$g, .topic] | @tsv' \
+jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | (.findings // [])[] | select(.topic_opened_by == $g) | [$g, .topic] | @tsv' \
   ~/.claude/review-telemetry/runs.jsonl | sort -u | cut -f1 | uniq -c
 
 # Unswept-class pressure: instances of a class an earlier gate opened but did not exhaust
 # (high counts indicate the opening gate or the fix loop under-generalizes)
-jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | .findings[]? | select(.topic_opened_by != $g and .duplicate_of_gate == null) | "\($g) <- \(.topic_opened_by) [\(.topic)]"' \
+jq -r 'select(.schema >= 2) | .gates[] | .gate as $g | (.findings // [])[] | select(.topic_opened_by != $g and .duplicate_of_gate == null) | "\($g) <- \(.topic_opened_by) [\(.topic)]"' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # False-positive count per gate (the triage-cost signal)
-jq -r '.gates[] | .gate as $g | .findings[]? | select(.disposition == "false-positive") | $g' \
+jq -r '.gates[] | .gate as $g | (.findings // [])[] | select(.disposition == "false-positive") | $g' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c
 
 # Runs where a PR-side gate surfaced anything novel
 # `-pr$` spans both PR-side gates, the retired `coderabbit-pr` included; swap it for
 # `.gate == "copilot-pr"` when the question is about that gate alone
-jq -c 'select(any(.gates[] | select(.gate | test("-pr$")) | .findings[]?; .duplicate_of_gate == null))' \
+jq -c 'select(any(.gates[] | select(.gate | test("-pr$")) | (.findings // [])[]; .duplicate_of_gate == null))' \
   ~/.claude/review-telemetry/runs.jsonl
 
 # Local-edit fix-induced regressions per injecting gate (the regeneration signal)
-jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[].findings[]?
+jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[] | (.findings // [])[]
   | select((.disposition | IN($le[])) and .injected_at_gate != null and .duplicate_of_gate == null)
   | .injected_at_gate' \
   ~/.claude/review-telemetry/runs.jsonl | sort | uniq -c | sort -rn
 
 # Local-edit fix-loop-sourced plan drift, by injecting and surfacing gate; a recurring pair is the signal
 # to add a plan-conformance recheck after the fix loops
-jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[] | .gate as $g | .findings[]?
+jq -r --argjson le "$local_edits" 'select(.schema >= 3) | .gates[] | .gate as $g | (.findings // [])[]
   | select((.disposition | IN($le[])) and .topic == "plan-actual-drift"
            and .injected_at_gate != null and .duplicate_of_gate == null)
   | [.injected_at_gate, $g] | @tsv' \

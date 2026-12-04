@@ -31,7 +31,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below.
 
-- **The local edits** are `fix-in-place`, `generalize`, `delete` and `deduplicate`, which **Response selection (valid findings)** below defines and selects among. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
+- **The local edits** are `fix-in-place`, `generalize`, `delete` and `deduplicate`, which **Response selection (valid findings)** below defines and selects among. `review-telemetry`'s log queries hold the one copy of this list that cannot point here; a change to the list changes that copy too. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
 - **opens-a-question** — the finding **is real**, but its resolution is **non-local**: it needs investigation or a design choice beyond a local edit. Both default responses are wrong here:
 
@@ -48,9 +48,9 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 ## Reading a finding's response
 
-A response that **Response selection (valid findings)** gave, read before the run has acted on it — before its edit is made, or before `research` is entered for an `opens-a-question` — is read as Response selection's output on its inputs as they stand: the finding, the target text and the evidence. That holds whatever a step does with the response, whether it acts on it, weighs it, carries it or routes on it. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
+A response that **Response selection (valid findings)** gave, read before the run has acted on it — before its edit is made, or before `research` is entered for an `opens-a-question` — is read as Response selection's output on its inputs as they stand: the finding, the target text and the evidence. That holds whatever a step does with the response to decide how the finding is handled, whether it acts on it, weighs it, carries it forward or routes on it. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
 
-Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; and one the run has acted on, which records what was done.
+Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
 
 ## Recording the fields
 
@@ -97,7 +97,7 @@ A valid finding whose resolution is non-local takes `opens-a-question`. Any othe
 - **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
 - **Otherwise** (a statement misdescribes the behavior it annotates, a wrong action, a typo) → `fix-in-place`: correct it, when load-bearing is true; `delete` when it is false.
 
-The selected edit is applied in the current run, subject to the question the local edits put to the user for an out-of-scope edit; a re-triage that gives the finding another response or another validity exits instead. Declining the fix is such an exit; this section does not settle which response a declined finding takes, and the entries under **Response** above govern that question.
+The selected edit is applied in the current run, subject to the question the local edits put to the user for an out-of-scope edit; a re-triage that gives the finding a response other than a local edit, or another validity, exits instead. Declining the fix is such an exit; this section does not settle which response a declined finding takes, and the entries under **Response** above govern that question.
 
 The regeneration signal — whether the target sentence was written to answer a prior finding — is iteration history, out of scope here per **Scope: stateless, per-finding**.
 
