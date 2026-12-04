@@ -48,17 +48,17 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 ## Reading a finding's response
 
-A response that **Response selection (valid findings)** gave, read before the run has acted on it — before its edit is made, or before `research` is entered for an `opens-a-question` — is read as Response selection's output on its inputs as they stand: the finding, the target text and the evidence. That holds whatever a step does with the response to decide how the finding is handled, whether it acts on it, weighs it, carries it forward or routes on it. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
+A step that decides how a finding is handled — by acting on its response, weighing it, carrying it forward or routing on it — and reads a response that **Response selection (valid findings)** gave before the run has acted on it, before its edit is made or before `research` is entered for an `opens-a-question`, reads Response selection's output on its inputs as they stand: the finding, the target text and the evidence. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
 
 Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
 
 ## Recording the fields
 
-A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it carries the reason the disputed content is or is not load-bearing, as **Response selection (valid findings)** defines load-bearing, or names the direction or rule that gave the edit. A `valid` finding with no response recorded is not yet triaged.
+A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it one of two things: the reason the disputed content is or is not load-bearing, as **Response selection (valid findings)** defines load-bearing, or, for an edit a direction or a rule gave, that direction or rule. A `valid` finding with no response recorded is not yet triaged.
 
 ## The finding's slug
 
-A record that holds one slug per finding — a telemetry line, a reply marker — records the finding's response where it has one, and its validity otherwise; a `valid` finding with no response recorded has no slug. A record made before findings carried two fields holds one of the earlier single-slot values, each read as the same slug, except that `actionable` reads as a local edit whose kind was not recorded, and `abandoned` as response `abandoned` whose validity the record does not give.
+A record that holds one slug per finding — a telemetry line, a reply marker — records the finding's response where it has one, and its validity otherwise; a `valid` finding with no response recorded has no slug. A record made before findings carried two fields holds one of the earlier single-slot values, each read as the same slug, except that `actionable` reads as a local edit whose kind was not recorded.
 
 ## Closed findings
 

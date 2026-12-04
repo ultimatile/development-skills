@@ -24,8 +24,8 @@
 # finding-triage vocabulary: `actionable` is retired, and `valid` never marks a
 # reply, since a valid finding's slug is its response. The slug comes from an
 # agent's triage that nothing else checks, so a reply carrying either would
-# otherwise be posted. list-pr-threads.sh still reads both from markers posted
-# earlier.
+# otherwise be posted. list-pr-threads.sh still reads `actionable` from markers
+# posted earlier.
 
 set -euo pipefail
 
