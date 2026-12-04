@@ -41,8 +41,8 @@ n=0
 while IFS= read -r line || [[ -n "$line" ]]; do
   n=$((n + 1))
   [[ -z "${line//[[:space:]]/}" ]] && continue
-  slug=$(jq -r 'objects | .disposition | strings' <<<"$line" 2>/dev/null || true)
-  if [[ "$slug" == actionable || "$slug" == valid ]]; then
+  slug=$(jq -nr 'first(inputs | objects | .disposition | strings | select(. == "actionable" or . == "valid"))' <<<"$line" 2>/dev/null || true)
+  if [[ -n "$slug" ]]; then
     echo "error: line $n: \`$slug\` is not a reply marker slug: \`actionable\` is retired, and a valid finding's slug is its response" >&2
     exit 2
   fi

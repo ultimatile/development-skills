@@ -256,6 +256,7 @@ not json
 {"id": 1, "disposition": "defer", "body": "hidden <!-- text"}
 {"id": 1, "disposition": "actionable", "body": "x"}
 {"id": 1, "disposition": "valid", "body": "x"}
+{"id": 1, "disposition": "defer", "body": "x"} {"id": 2, "disposition": "valid", "body": "y"}
 LINES
 
 for slug in actionable valid; do
@@ -266,8 +267,9 @@ done
 printf '%s\n' \
   '{"id": 401, "disposition": "fix-in-place", "body": "edited."}' \
   '{"id": 402, "disposition": "uncertain-validity", "body": "probing."}' \
+  '{"id": 403, "disposition": "non-actionable", "body": "kept."}' \
   | post
-check "reply: slugs containing a rejected word are accepted" "0 2" "$? $(sent)"
+check "reply: a local-edit slug and slugs containing a rejected word are accepted" "0 3" "$? $(sent)"
 
 printf '%s' '{"id": 401, "disposition": "defer", "body": "no newline at the end"}' | post
 check "reply: a last line without a newline is posted" "1" "$(sent)"

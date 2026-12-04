@@ -48,9 +48,9 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 ## Reading a finding's response
 
-A response that **Response selection (valid findings)** gave, read before the finding has been taken as it directs — before its edit is made, or before `research` is entered for an `opens-a-question` — is read as Response selection's output on its inputs as they stand: the finding, the target text and the evidence. That holds whatever a step does with the response, whether it acts on it, weighs it, carries it or routes on it. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
+A response that **Response selection (valid findings)** gave, read before the run has acted on it — before its edit is made, or before `research` is entered for an `opens-a-question` — is read as Response selection's output on its inputs as they stand: the finding, the target text and the evidence. That holds whatever a step does with the response, whether it acts on it, weighs it, carries it or routes on it. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
 
-Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; and one whose finding has been taken as it directs, which records what was done.
+Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; and one the run has acted on, which records what was done.
 
 ## Recording the fields
 
@@ -58,7 +58,7 @@ A triage that a runner presents or returns carries, for each finding, its validi
 
 ## The finding's slug
 
-A record that holds one slug per finding — a telemetry line, a reply marker — records the finding's response where it has one, and its validity otherwise. A record made before findings carried two fields holds one of the earlier single-slot values, each read as the same slug, with two exceptions: `actionable` reads as a local edit whose kind was not recorded, and `abandoned` reads as response `abandoned` with validity `uncertain-validity`.
+A record that holds one slug per finding — a telemetry line, a reply marker — records the finding's response where it has one, and its validity otherwise; a `valid` finding with no response recorded has no slug. A record made before findings carried two fields holds one of the earlier single-slot values, each read as the same slug, except that `actionable` reads as a local edit whose kind was not recorded, and `abandoned` as response `abandoned` whose validity the record does not give.
 
 ## Closed findings
 
@@ -66,7 +66,7 @@ A finding is **closed** once the run has done what its closing value directs, a 
 
 ## Taking a finding as its triage directs
 
-Taking a finding as its triage directs follows it through every re-triage that work produces, and ends when the finding is closed or the local edit its response names has been made.
+Taking a finding as its triage directs follows it through every re-triage that work produces, and ends when the finding is closed or the edit that resolves it has been made.
 
 ## Response selection (valid findings)
 

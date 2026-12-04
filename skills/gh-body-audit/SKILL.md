@@ -86,7 +86,7 @@ Settle the second kind by checking that the referent is where an external reader
 
 A token whose referent is there is a `false-positive`; one whose referent is not is `valid`. A token of any other form — a bare name, a placeholder, a local path — is judged on § Exclusions' bar directly.
 
-- **Valid** — take it as its triage directs before proceeding.
+- **Valid** — record its response; the ⚠ stays unresolved until the caller has taken it as that response directs.
 - **False positive due to missing context** — record explicitly why (e.g., the token resolved, or it is a bare name the target repo holds). Where one rule disposes of several hits, record them together and name that rule once. Per `finding-triage`, false-positive classification is itself a triage step the user can challenge; do not silently override.
 
 Any unresolved ⚠ blocks the caller's next step. Return the report, each ⚠ with its triage; the caller takes each ⚠ as its triage directs, re-discharges the draft's evidence claims, and re-runs `gh-body-audit`. Iterate until clean, or each remaining ⚠ is closed, as `finding-triage` defines closed; a closed ⚠ does not block.
