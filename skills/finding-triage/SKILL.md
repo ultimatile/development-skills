@@ -29,7 +29,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 ### Response
 
-A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response that the user's direction or a caller's own rule gives the finding holds over any response another rule of this file would give it. That covers `defer`, `wontfix` and `abandoned`, each by its entry's conditions, and a local edit; a local edit given this way is recorded under the kind the direction or rule names, and as `fix-in-place` where it names none.
+A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response that the user's direction or a caller's own rule gives the finding holds over any response another rule of this file would give it. That covers `defer`, `wontfix` and `abandoned`, each by its entry's conditions, and a local edit; a local edit given this way is recorded under the kind of the edit the direction or rule describes, and as `fix-in-place` where none of the other kinds fits it.
 
 - **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 

@@ -221,10 +221,9 @@ The baseline is an input, not a memory. This skill records nothing between runs,
 Against that baseline, report:
 
 - every row whose verdict differs from it,
-- every ⚠ this audit raised that the baseline does not carry,
-- every ⚠ this audit raised whose baseline triage named a local edit that has since been made,
+- every ⚠ this audit raised to which no baseline triage carries forward,
 - every cross-cutting concern this audit returned.
 
 This is the exception to the row domain above: a delta report carries only these rows, not one per indexed item.
 
-A triage the baseline records carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged — and its local edit, if it named one, has not been made. Anything else is a new ⚠ and takes fresh triage, however the verdict reads. Keying on the verdict alone would let a fresh concern inherit a deferral granted to a different one.
+A triage the baseline records carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged — and any local edit it holds is recorded, as `finding-triage`'s **Recording the fields** requires, and has not been made. Anything else is a new ⚠ and takes fresh triage, however the verdict reads. Keying on the verdict alone would let a fresh concern inherit a deferral granted to a different one.
