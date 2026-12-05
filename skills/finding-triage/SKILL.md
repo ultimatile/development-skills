@@ -31,7 +31,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below.
 
-- **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there; a change to the list changes that copy too. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
+- **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
 - **opens-a-question** — the finding **is real**, but its resolution is **non-local**: it needs investigation or a design choice beyond a local edit. Both default responses are wrong here:
 
@@ -54,7 +54,7 @@ Every other response is read as recorded: one the user's direction gave; one a c
 
 ## Recording the fields
 
-A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it one of two things: the reason the disputed content is or is not load-bearing, as **Response selection (valid findings)** defines load-bearing, or, for an edit a direction or a rule gave, that direction or rule. A `valid` finding with no response recorded is not yet triaged.
+A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it, for an edit **Response selection (valid findings)** gave, the reason the disputed content is or is not load-bearing, as that section defines load-bearing, or, for an edit the user's direction or a caller's own rule gave, that direction or rule. A `valid` finding with no response recorded is not yet triaged.
 
 ## The finding's slug
 
