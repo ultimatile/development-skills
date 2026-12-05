@@ -33,7 +33,7 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 - **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
-- **opens-a-question** — the finding **is real**, but its resolution is **non-local**: it needs investigation or a design choice beyond a local edit. Both default responses are wrong here:
+- **opens-a-question** — the finding **is real**, but its resolution is **non-local**: it needs investigation or a design choice beyond a local edit. Both default reactions are wrong here:
 
   - "fix in place" is wrong — the fix is not local.
   - "escalate to the user" is wrong — the resolution is probe-able.
@@ -62,7 +62,7 @@ A record that holds one slug per finding — a telemetry line, a reply marker �
 
 ## Closed findings
 
-A finding is **closed** once the run has done what its closing value directs, a closing value being validity `false-positive` or response `defer`, `wontfix` or `abandoned`.
+A finding is **closed** while it holds a closing value and the run has done what that value directs, a closing value being validity `false-positive` or response `defer`, `wontfix` or `abandoned`.
 
 ## Taking a finding as its triage directs
 
