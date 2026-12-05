@@ -29,7 +29,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 ### Response
 
-A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response the user's direction gives — `defer`, `wontfix` or `abandoned`, by that entry's conditions — holds over any response another rule of this file would give the finding.
+A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response that the user's direction or a caller's own rule gives the finding holds over any response another rule of this file would give it. That covers `defer`, `wontfix` and `abandoned`, each by its entry's conditions, and a local edit; a local edit given this way is recorded under the kind the direction or rule names, and as `fix-in-place` where it names none.
 
 - **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
@@ -50,7 +50,7 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 A step that decides how a finding is handled — by acting on its response, weighing it, carrying it forward or routing on it — and reads a response that **Response selection (valid findings)** gave before the run has acted on it, before its edit is made or before `research` is entered for an `opens-a-question`, reads Response selection's output on its inputs as they stand: the finding, the target text and the evidence. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
 
-Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave by settling on an edit, which is then the local edit of that edit's kind; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
+Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
 
 ## Recording the fields
 
