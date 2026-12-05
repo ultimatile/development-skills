@@ -261,7 +261,7 @@ LINES
 
 for slug in actionable valid; do
   err="$(printf '%s\n' "{\"id\": 1, \"disposition\": \"$slug\", \"body\": \"x\"}" | "$REPLY" owner/repo 1 2>&1 >/dev/null)"
-  check "reply: the error names the rejected slug $slug" "yes" "$([[ "$err" == *"\`$slug\`"* ]] && echo yes || echo no)"
+  check "reply: the error names the rejected slug $slug" "yes" "$([[ "$err" == "error: line 1: \`$slug\` is not a reply marker slug:"* ]] && echo yes || echo no)"
 done
 
 printf '%s\n' \

@@ -54,7 +54,7 @@ Every other response is read as recorded: one the user's direction gave; one a c
 
 ## Recording the fields
 
-A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it, for an edit **Response selection (valid findings)** gave, the reason the disputed content is or is not load-bearing, as that section defines load-bearing, or, for an edit the user's direction or a caller's own rule gave, that direction or rule. A `valid` finding with no response recorded is not yet triaged.
+A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it, for an edit **Response selection (valid findings)** gave, the reason the disputed content is or is not load-bearing, as that section defines load-bearing, or, for an edit the user's direction or a caller's own rule gave, that direction or rule. A response selected again under **Reading a finding's response** replaces the recorded one, with its own reason. A `valid` finding with no response recorded is not yet triaged.
 
 ## The finding's slug
 
