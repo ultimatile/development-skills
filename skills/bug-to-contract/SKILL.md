@@ -13,7 +13,7 @@ This skill works from two kinds of input. The fix-commit lane uses a **root** on
 
 | Input | What to collect |
 | -- | -- |
-| Review findings | Actionable findings from any review pass (codex, Copilot, human reviewer) that resulted in code changes. The reviewer's framing of the issue. |
+| Review findings | Findings whose response is a local edit, from any review pass (codex, Copilot, human reviewer) that resulted in code changes. The reviewer's framing of the issue. |
 | Fix commits | Branch commits whose subject signals a fix: `git log <root-rev>..HEAD --oneline --grep="fix" -i`, then `git show <sha>`. |
 
 When both are available, prefer review findings — a reviewer saying "this doesn't handle column-major layout" is a stronger signal than a commit message.
@@ -24,7 +24,7 @@ When both are available, prefer review findings — a reviewer saying "this does
 
 **From review findings:**
 
-- For each actionable finding that resulted in a code change, note what the issue was and what changed.
+- For each finding whose response is a local edit and that resulted in a code change, note what the issue was and what changed.
 
 **From fix commits:**
 

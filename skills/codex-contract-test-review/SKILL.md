@@ -139,16 +139,16 @@ Otherwise, report what the script printed to the user and wait for their directi
 
 ### 4. Triage the feedback
 
-Classify each finding under the `finding-triage` SSOT dispositions. The cases that recur here:
+Classify each finding under the `finding-triage` SSOT, recording its validity and response. The validities that recur here:
 
-- **`actionable`**: a real contract-expression flaw or critical bug that would let the original bug class through
+- **`valid`**: a real contract-expression flaw or critical bug that would let the original bug class through
 - **`false-positive`**: a concern that doesn't apply given project context the reviewer can't see
 
 Present the triage to the user, not the raw output.
 
 ### 5. Apply or hand back
 
-- Take each finding that is not closed, as `finding-triage` defines closed, as its disposition directs.
+- Take each finding that is not closed, as `finding-triage` defines closed, as its triage directs.
 - If that revised the test on this skill's first run for that test, re-run this skill once. If it revised the test on that re-run, escalate to the user instead of re-running again.
 - Otherwise: hand back to the caller.
 

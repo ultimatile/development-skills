@@ -238,9 +238,9 @@ After Step 3 produces a plan and before the plan goes to the user for approval:
    > "Plan ready. Recommend running `/codex-plan-review` before
    > approval; type `skip` to bypass, or anything else to run it."
 
-2. **If review runs**: triage the findings; a finding the triage closes is a concern of neither kind below, and one it holds as `opens-a-question` is a premise concern, whichever kind the distinction below would give its content.
+2. **If review runs**: triage the findings; a finding whose triage gives it a closing value, as `finding-triage` defines one, is a concern of neither kind below, and one whose response is or becomes `opens-a-question` is a premise concern, whichever kind the distinction below would give its content.
 
-   - **Implementation concerns** (algorithm details, error handling, test coverage gaps, naming): patch the plan in place and proceed to the loop gate below.
+   - **Implementation concerns** (algorithm details, error handling, test coverage gaps, naming): patch the plan in place, taking each finding as its triage directs, and proceed to the loop gate below.
    - **Premise concerns** (the assumed root cause may be wrong, the described mechanism doesn't match how the code actually fails, a fixture's claimed properties may not hold, an "obvious" derivation is unproven): **return to Step 1**. Do not patch the plan in place — the hypothesis set itself is suspect, and incremental edits perpetuate the bad premise across iterations.
 
    Distinguishing the two: an implementation concern asks "given the plan's assumptions, is the proposed approach sound?"; a premise concern asks "are the plan's assumptions actually true?". If the reviewer would have given a different answer with empirical evidence in hand, it's a premise concern.

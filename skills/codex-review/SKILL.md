@@ -84,8 +84,8 @@ When presenting review output, triage each finding:
 
 1. **Read the review output** and identify each distinct finding (usually formatted as `[P1/P2] summary — file:line`)
 2. **Cross-check against project context** you already have — test results, prior conversation, code you've read.
-3. **Classify each finding** under the `finding-triage` SSOT dispositions, applying each per its definition there. The common codex-review cases are `actionable`, `false-positive`, and `uncertain-validity`.
-4. **Present the triage** to the user, not the raw output. Lead with actionable items, note dismissed items with reasoning.
+3. **Classify each finding** under the `finding-triage` SSOT, recording its validity and response per their definitions there. The common codex-review validities are `valid`, `false-positive`, and `uncertain-validity`.
+4. **Present the triage** to the user, not the raw output. Lead with the findings whose response is a local edit, note dismissed items with reasoning.
 
 ## Review-fix loop
 
@@ -103,7 +103,7 @@ Each iteration runs a full, unbiased review of the entire diff against base. Do 
 
 2. **Triage the output** using the process above. Present classified findings to the user.
 
-3. **Take each finding that is not closed**, as `finding-triage` defines closed, as its disposition directs; where that is an edit, the user (or Claude) makes it and commits. If this step changed no file and the review is now clean, stop here.
+3. **Take each finding that is not closed**, as `finding-triage` defines closed, as its triage directs; where that is an edit, the user (or Claude) makes it and commits. If this step changed no file and the review is now clean, stop here.
 
 4. **Re-run the review** — same command, same flags. The new diff includes the fix commits, so the reviewer sees the full picture: original changes plus fixes.
 
@@ -113,7 +113,7 @@ Each iteration runs a full, unbiased review of the entire diff against base. Do 
 
 ### What "clean" means
 
-Every finding of the latest triage is closed, as `finding-triage` defines closed. A valid but minor finding keeps whichever SSOT disposition it earns — minor-ness alone never closes it.
+Every finding of the latest triage is closed, as `finding-triage` defines closed. A valid but minor finding keeps whichever SSOT response it earns — minor-ness alone never closes it.
 
 ## Important constraints
 

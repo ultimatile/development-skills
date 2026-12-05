@@ -200,6 +200,7 @@ marker_cases='
 [313, ["x\n\n  <!-- disposition: defer -->"], null, "a marker with leading spaces"]
 [314, ["x\n\n<!-- disposition:  -->"], null, "an empty slug"]
 [315, ["x\n\n<!--disposition: defer-->"], null, "a marker spaced otherwise"]
+[316, ["`actionable` — fixed.\n\n<!-- disposition: actionable -->"], "actionable", "a marker posted with the retired actionable"]
 '
 jq -c '{head: .[0], replies: .[1]}' <<<"$marker_cases" | make_pr "$tmpdir/marked"
 out="$(FIXTURES="$tmpdir/marked" "$LIST" owner/repo 1)"
@@ -253,7 +254,22 @@ not json
 {"id": 1, "disposition": "defer", "body": "two\nlines"}
 {"id": 1, "disposition": "defer", "body": "two\rlines"}
 {"id": 1, "disposition": "defer", "body": "hidden <!-- text"}
+{"id": 1, "disposition": "actionable", "body": "x"}
+{"id": 1, "disposition": "valid", "body": "x"}
+{"id": 1, "disposition": "defer", "body": "x"} {"id": 2, "disposition": "valid", "body": "y"}
 LINES
+
+for slug in actionable valid; do
+  err="$(printf '%s\n' "{\"id\": 1, \"disposition\": \"$slug\", \"body\": \"x\"}" | "$REPLY" owner/repo 1 2>&1 >/dev/null)"
+  check "reply: the error names the rejected slug $slug" "yes" "$([[ "$err" == "error: line 1: \`$slug\` is not a reply marker slug:"* ]] && echo yes || echo no)"
+done
+
+printf '%s\n' \
+  '{"id": 401, "disposition": "fix-in-place", "body": "edited."}' \
+  '{"id": 402, "disposition": "uncertain-validity", "body": "probing."}' \
+  '{"id": 403, "disposition": "non-actionable", "body": "kept."}' \
+  | post
+check "reply: a local-edit slug and slugs containing a rejected word are accepted" "0 3" "$? $(sent)"
 
 printf '%s' '{"id": 401, "disposition": "defer", "body": "no newline at the end"}' | post
 check "reply: a last line without a newline is posted" "1" "$(sent)"
