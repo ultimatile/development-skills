@@ -70,7 +70,7 @@ Taking a finding as its triage directs follows it through every re-triage that w
 
 ## Response selection (valid findings)
 
-A valid finding whose resolution is non-local takes `opens-a-question`. Any other takes the local edit the rules below select — per-finding and stateless, like every value above.
+A valid finding the user's direction already gives `defer`, `wontfix` or `abandoned`, by that entry's conditions, takes that response. Otherwise, a valid finding whose resolution is non-local takes `opens-a-question`, and any other takes the local edit the rules below select — per-finding and stateless, like every value above.
 
 **Inputs**: the finding; the target text; the evidence the run has already produced (test results, executed probes); and the predicate below.
 
