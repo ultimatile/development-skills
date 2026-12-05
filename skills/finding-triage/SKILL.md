@@ -90,7 +90,7 @@ A valid finding whose resolution is non-local takes `opens-a-question`. Any othe
 - **delete** — remove the claim that generates the disputed surface, together with the references to it.
 - **deduplicate** — collapse divergent copies into one statement plus references.
 
-**Selection — which edit.** Dispatch on the finding's class; take the first branch that fits:
+**Selection — which edit.** Dispatch on the finding's class; take the first branch that fits. Where an edit fits more than one of the kinds above, the kind the branch names is the one recorded:
 
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 - **Coverage-gap claim**, `unbounded` → never add the case, at any severity. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
