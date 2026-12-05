@@ -29,7 +29,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 ### Response
 
-A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below.
+A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response the user's direction gives — `defer`, `wontfix` or `abandoned`, by that entry's conditions — holds over any response another rule of this file would give the finding.
 
 - **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
@@ -70,7 +70,7 @@ Taking a finding as its triage directs follows it through every re-triage that w
 
 ## Response selection (valid findings)
 
-A valid finding the user's direction already gives `defer`, `wontfix` or `abandoned`, by that entry's conditions, takes that response. Otherwise, a valid finding whose resolution is non-local takes `opens-a-question`, and any other takes the local edit the rules below select — per-finding and stateless, like every value above.
+A valid finding whose resolution is non-local takes `opens-a-question`, and any other takes the local edit the rules below select — per-finding and stateless, like every value above.
 
 **Inputs**: the finding; the target text; the evidence the run has already produced (test results, executed probes); and the predicate below.
 
@@ -85,7 +85,7 @@ A valid finding the user's direction already gives `defer`, `wontfix` or `abando
 
 **The local edits**:
 
-- **fix-in-place** — a local edit to the target text that none of the three below is; the edit the finding asks for is the usual one.
+- **fix-in-place** — a local edit to the target text; the edit the finding asks for is the usual one.
 - **generalize** — restate the coverage intensionally: replace an enumeration with its defining predicate, or correct a stated predicate so it covers the domain.
 - **delete** — remove the claim that generates the disputed surface, together with the references to it.
 - **deduplicate** — collapse divergent copies into one statement plus references.
