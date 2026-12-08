@@ -253,7 +253,7 @@ After Step 3 produces a plan and before the plan goes to the user for approval:
 
 Decide where the plan goes, based on what `$ARGUMENTS` resolves to:
 
-- **Existing single-scope issue** → Step 7 posts the plan as one comment on it, whatever number of commits the plan spans.
+- **Existing single-scope issue** → Step 7 posts the plan as one comment on it, whatever number of commits the plan spans. An existing issue that already holds a plan for this work, an umbrella sub-issue among them, takes this route whatever its body lists, and the new plan says which earlier plan it replaces or amends.
 - **Existing umbrella issue** (the body contains a Phases table or sub-tasks list) → Step 7 files a sub-issue of it. Do not also post the plan as an umbrella comment.
 - **New task** → Step 7 files a new issue.
 

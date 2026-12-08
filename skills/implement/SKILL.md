@@ -12,11 +12,9 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
-2. Locate the implementation plan. It can live in two places depending on how the issue was created:
-   - **Issue body** (D1 default for umbrella-spawned sub-issues): the body begins with `Parent: #<umbrella>` and contains the plan directly. When this line is present, treat the body itself as the plan and ignore comments for plan discovery.
-   - **Issue comments** (single-scope issues): scan comments for the `research` output shape (`Hypotheses`, `Inconclusive / Deferred items` sections).
+2. Locate the implementation plan on the issue: the body or a comment that carries the `Inconclusive / Deferred items` section Step 2 requires. Where the issue holds more than one plan, judge which holds — normally the latest one for this work, together with any later post that changes it, such as an amendment or a note on what has landed — and ask the user when unsure.
 3. The retrieved plan is expected to follow the `research` output shape, including the `Inconclusive / Deferred items` section, regardless of which surface it lived on.
-4. If no plan is found in either location, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
+4. If no plan is found on the issue, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
 
 ## Step 2 — Extract the discovery contract
 
@@ -73,7 +71,7 @@ If, while executing a unit, an unexpected fact is observed (a behavior, type, ca
 2. **Check the `Deferred` items.** Is this discovery the resolution-point of a deferred concern?
    - **Yes** → surface to user, decide whether to expand scope or keep it deferred.
    - **No** → continue to step 3.
-3. **Unlisted discovery = research gap.** **Stop.** Do not patch the surprise ad-hoc. Surface to the user with: what was observed, why it contradicts the plan, what hypothesis class it falls under. Ask whether to re-research or to expand the discovery contract explicitly.
+3. **Unlisted discovery = research gap.** **Stop.** Do not patch the surprise ad-hoc. Surface to the user with: what was observed, why it contradicts the plan, what hypothesis class it falls under. Ask whether to re-research or to expand the discovery contract explicitly. Where the work has an issue, either way the revised plan is posted on it through `research` Steps 6–7 before implementation resumes.
 
 The plan's Inconclusive section is the only sanctioned channel for mid-implementation surprises.
 

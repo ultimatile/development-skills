@@ -38,7 +38,7 @@ A finding takes a response when its validity is `valid`; at any other validity i
   - "fix in place" is wrong — the fix is not local.
   - "escalate to the user" is wrong — the resolution is probe-able.
 
-  The correct handling is to **re-enter `research`** with the finding as the task, then escalate only the genuinely user-owned residue (scope authority, taste, an external constraint).
+  The correct handling is to **re-enter `research`** on the work's issue, with the finding as what it investigates, or with the finding as the task where the work has no issue, then escalate only the genuinely user-owned residue (scope authority, taste, an external constraint).
 
 - **defer** — the finding's fix is understood, and the user directs that it not be fixed in this run, by any direction other than one that meets `wontfix` below. A fix is understood, here and in `wontfix`, exactly when it is one of the local edits. Keep a follow-up for it and do not fix now; a follow-up is an issue or a note that carries the finding to a later fix. This response or `wontfix` takes the place of any local edit the finding held.
 
