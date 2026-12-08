@@ -12,7 +12,7 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
-2. Locate the implementation plan on the issue. A plan is a post — the body or a comment — that sets out the work in the `research` output shape. The plan that holds is the latest plan for this work, together with any earlier plan it says it amends and any later post that changes it, such as a note on what has landed. Ask the user when unsure.
+2. Locate the implementation plan on the issue. A plan is a post — the body or a comment — that sets out the work in the `research` output shape. Where the issue holds more than one plan, or posts that change one, such as an amendment or a note on what has landed, judge which plan holds for this work and what changes it, and ask the user when unsure.
 3. The retrieved plan is expected to follow the `research` output shape, including the `Inconclusive / Deferred items` section, regardless of which surface it lived on.
 4. If no plan is found on the issue, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
 
