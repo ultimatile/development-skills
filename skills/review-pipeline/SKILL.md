@@ -77,15 +77,11 @@ A finding can map to either `bug-to-contract`, `finding-to-audit`, both, or neit
 
 Skip when the work is not tied to an umbrella tracking issue. Trigger only when the merged-bound PR or its `Closes #N` references a sub-issue with a `Parent: #<umbrella>` line.
 
-1. **Find the parent reference.** Read the sub-issue body:
+1. **Find the parent reference.** Read the sub-issue's body and comments with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <leaf#>`; when the read exits nonzero, stop and report its message. Look for a `Parent:` line in the body.
 
-   ```bash
-   gh issue view <leaf#> --json body -q .body | rg '^Parent:' | head -1
-   ```
+   No `Parent:` line → skip Phase 4a and 4b entirely.
 
-   No match → skip Phase 4a and 4b entirely.
-
-2. **Derive the plan-vs-actual delta.** Compare the sub-issue's Scope / Out of scope / Acceptance, as filed, against the merged-bound PR's actual diff and behavior, citing for each difference the later plan among the sub-issue's comments that made it, where one did. Cover:
+2. **Derive the plan-vs-actual delta.** Compare the sub-issue's Scope / Out of scope / Acceptance, as filed, against the merged-bound PR's actual diff and behavior, citing for each difference a later plan, or a post changing a plan, among the comments step 1 read, where one made it. Cover:
 
    - Scope additions (work that landed but was not in the original Scope) — was it justified, or scope creep?
    - Scope subtractions (Scope items that were deferred or dropped) — were they punted to a follow-up issue?

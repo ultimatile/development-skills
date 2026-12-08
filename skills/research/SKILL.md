@@ -257,7 +257,7 @@ Decide where the plan goes, based on what `$ARGUMENTS` resolves to:
 - **Existing umbrella issue** (the body contains a Phases table or sub-tasks list) → Step 7 files a sub-issue of it. Do not also post the plan as an umbrella comment.
 - **New task** → Step 7 files a new issue.
 
-When ambiguous, ask the user. Umbrella sub-issue is the D1 default.
+When ambiguous, ask the user. Umbrella sub-issue is the default.
 
 On the single-scope issue route, discharge the plan's evidence claims per `gh-body-conventions` § Evidence claims. Then run `gh-body-audit` on the plan body with artifact kind `issue`. Any ⚠ blocks presenting the plan on `gh-body-audit` step 4's terms. Present the plan and ask for approval before posting to GitHub. If the user requests changes, revise, re-discharge the plan's evidence claims, re-run `gh-body-audit`, and re-show. If the user declines the plan, post nothing and stop.
 

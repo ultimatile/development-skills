@@ -12,7 +12,7 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
-2. Locate the implementation plan on the issue. A plan is a post — the body or a comment — that sets out the work in the `research` output shape. Where the issue holds more than one plan, or posts that change one, such as an amendment or a note on what has landed, judge which plan holds for this work and what changes it, and ask the user when unsure.
+2. Locate the implementation plan on the issue. A plan is a post — the body or a comment — that sets out the work in the `research` output shape. Where the issue holds more than one plan, or posts that change one, such as an amendment or a note on what has landed, judge which plan holds for this work and take it as those posts leave it, asking the user when unsure.
 3. The retrieved plan is expected to follow the `research` output shape, including the `Inconclusive / Deferred items` section, regardless of which surface it lived on.
 4. If no plan is found on the issue, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
 
@@ -37,7 +37,7 @@ If the plan has no `Derivations` section but the work involves specific-example 
 
 Work through the Step 2 plan checklist with the plan as the source of truth.
 
-When the plan changes during this step — the work goes back to `research`, or the user approves a change to the plan — and the work has an issue, the changed plan is posted on that issue, as `research` Steps 6–7 post a plan, before implementation resumes.
+Where the work has an issue, a plan that changes during this step reaches that issue before implementation resumes. When this step sends the work back to `research`, run it with the issue's number as its argument, and its Steps 6–7 post the new plan there. When the user approves a change to the plan without going back to `research`, post the changed plan on the issue as `research` Steps 6–7 post a plan.
 
 The **root** — the ref this change is measured from — is an input, supplied by the caller on `diff-root`'s terms. This skill resolves none: with none supplied, ask. State it, and pass it to Step 3.0's `todo-check` and Step 4's `done-check`.
 
