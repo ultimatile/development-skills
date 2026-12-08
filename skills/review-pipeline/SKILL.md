@@ -85,7 +85,7 @@ Skip when the work is not tied to an umbrella tracking issue. Trigger only when 
 
    No match → skip Phase 4a and 4b entirely.
 
-2. **Derive the plan-vs-actual delta.** Compare the sub-issue's Scope / Out of scope / Acceptance against the merged-bound PR's actual diff and behavior. Cover:
+2. **Derive the plan-vs-actual delta.** Compare the sub-issue's Scope / Out of scope / Acceptance, as filed, against the merged-bound PR's actual diff and behavior. Cover:
 
    - Scope additions (work that landed but was not in the original Scope) — was it justified, or scope creep?
    - Scope subtractions (Scope items that were deferred or dropped) — were they punted to a follow-up issue?

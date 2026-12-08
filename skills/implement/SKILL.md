@@ -12,7 +12,7 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
-2. Locate the implementation plan on the issue: the body or a comment that carries the `Inconclusive / Deferred items` section Step 2 requires. Where the issue holds more than one plan, judge which holds — normally the latest one for this work, together with any later post that changes it, such as an amendment or a note on what has landed — and ask the user when unsure.
+2. Locate the implementation plan on the issue. A plan is a post — the body or a comment — that sets out the work in the `research` output shape. The plan that holds is the latest plan for this work, together with any earlier plan it says it amends and any later post that changes it, such as a note on what has landed. Ask the user when unsure.
 3. The retrieved plan is expected to follow the `research` output shape, including the `Inconclusive / Deferred items` section, regardless of which surface it lived on.
 4. If no plan is found on the issue, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
 
@@ -36,6 +36,8 @@ If the plan has no `Derivations` section but the work involves specific-example 
 ## Step 3 — Execute the plan
 
 Work through the Step 2 plan checklist with the plan as the source of truth.
+
+When the plan changes during this step — the work goes back to `research`, or the user approves a change to the plan — and the work has an issue, the changed plan is posted on that issue, as `research` Steps 6–7 post a plan, before implementation resumes.
 
 The **root** — the ref this change is measured from — is an input, supplied by the caller on `diff-root`'s terms. This skill resolves none: with none supplied, ask. State it, and pass it to Step 3.0's `todo-check` and Step 4's `done-check`.
 
@@ -71,7 +73,7 @@ If, while executing a unit, an unexpected fact is observed (a behavior, type, ca
 2. **Check the `Deferred` items.** Is this discovery the resolution-point of a deferred concern?
    - **Yes** → surface to user, decide whether to expand scope or keep it deferred.
    - **No** → continue to step 3.
-3. **Unlisted discovery = research gap.** **Stop.** Do not patch the surprise ad-hoc. Surface to the user with: what was observed, why it contradicts the plan, what hypothesis class it falls under. Ask whether to re-research or to expand the discovery contract explicitly. Where the work has an issue, either way the revised plan is posted on it through `research` Steps 6–7 before implementation resumes.
+3. **Unlisted discovery = research gap.** **Stop.** Do not patch the surprise ad-hoc. Surface to the user with: what was observed, why it contradicts the plan, what hypothesis class it falls under. Ask whether to re-research or to expand the discovery contract explicitly.
 
 The plan's Inconclusive section is the only sanctioned channel for mid-implementation surprises.
 

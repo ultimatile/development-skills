@@ -8,10 +8,10 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 
 | Skill | Description |
 | -- | -- |
-| `research` | Hypothesis-driven investigation under the four-state decision discipline (confirmed / rejected / inconclusive / deferred). Classifies hypotheses as empirical (probe-verified) vs derivational (deduced in main context); posts the resulting plan as a comment on a single-scope issue, and files an umbrella sub-issue or a new issue carrying it through `file-issue`. |
+| `research` | Hypothesis-driven investigation under the four-state decision discipline (confirmed / rejected / inconclusive / deferred). Classifies hypotheses as empirical (probe-verified) vs derivational (deduced in main context). |
 | `tabulate-failure-scenarios` | Single source of truth for the Failure scenarios section formed for a change: what its rows record, which failure scenarios get a guard, and the fresh-context review that checks the section. |
 | `codex-plan-review` | Review the implementation plan with Codex against the actual codebase before coding |
-| `implement` | Execute a plan with drift surfacing and done-check before completion. Reads the plan from the sub-issue body (umbrella-spawned) or comments (single-scope). |
+| `implement` | Execute a plan with drift surfacing and done-check before completion. |
 | `research-and-implement` | End-to-end wrapper that runs `research` (Phase 1) then `implement` (Phase 2), with a branch and root baseline gate up front. |
 | `read-issue` | Read a GitHub issue's title, body and every comment as one CommonMark document, each in a fenced code block under its own heading. |
 
@@ -67,7 +67,7 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 | `bug-to-contract` | Promote review findings and bug fixes into runtime contract tests |
 | `finding-to-audit` | Promote review findings into pre-commit audit rules that catch issues at diff-inspection time |
 | `gate-miss-to-issue` | Promote a late-caught defect — one an earlier gate should have caught — into a development-skills issue proposing a fix to that gate's procedure |
-| `review-telemetry` | Append a normalized per-run record of reviewer-gate performance to `~/.claude/review-telemetry/runs.jsonl` after a pipeline run — accumulates the data for evaluating the reviewer mix |
+| `review-telemetry` | Append a normalized per-run record of reviewer-gate performance to a local log after a pipeline run — accumulates the data for evaluating the reviewer mix |
 | `codex-contract-test-review` | Narrow Codex pass to verify a newly added contract test actually expresses the claimed contract |
 | `driftreaper` | Audit docstrings for drift against actual code behavior |
 | `breachreaper` | Audit existing code for stock-detectable API-contract breaches |
