@@ -37,7 +37,7 @@ If the plan has no `Derivations` section but the work involves specific-example 
 
 Work through the Step 2 plan checklist with the plan as the source of truth.
 
-Where the work has an issue, a plan that changes during this step reaches that issue before implementation resumes. When this step sends the work back to `research`, run it with the issue's number as its argument. When the user approves a change to the plan without going back to `research`, post the changed plan on the issue as `research` Steps 6–7 post a plan.
+Where the work has an issue, two moves in this step put a new plan on it before implementation resumes. When this step sends the work back to `research`, run it with the issue's number as its argument. When this step instead expands the plan's scope or discovery contract without going back to `research`, post the expanded plan on the issue as `research` Steps 6–7 post a plan.
 
 The **root** — the ref this change is measured from — is an input, supplied by the caller on `diff-root`'s terms. This skill resolves none: with none supplied, ask. State it, and pass it to Step 3.0's `todo-check` and Step 4's `done-check`.
 
