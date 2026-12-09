@@ -12,11 +12,9 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
-2. Locate the implementation plan. It can live in two places depending on how the issue was created:
-   - **Issue body** (D1 default for umbrella-spawned sub-issues): the body begins with `Parent: #<umbrella>` and contains the plan directly. When this line is present, treat the body itself as the plan and ignore comments for plan discovery.
-   - **Issue comments** (single-scope issues): scan comments for the `research` output shape (`Hypotheses`, `Inconclusive / Deferred items` sections).
+2. Locate the implementation plan on the issue, in its body or a comment. Where the issue holds more than one plan, or posts that change one, such as an amendment or a note on what has landed, judge which plan holds for this work and take it as those posts leave it, asking the user when unsure.
 3. The retrieved plan is expected to follow the `research` output shape, including the `Inconclusive / Deferred items` section, regardless of which surface it lived on.
-4. If no plan is found in either location, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
+4. If no plan is found on the issue, check the current conversation context. If neither is available, suggest running `/research $ARGUMENTS` first and stop.
 
 ## Step 2 — Extract the discovery contract
 
@@ -38,6 +36,8 @@ If the plan has no `Derivations` section but the work involves specific-example 
 ## Step 3 — Execute the plan
 
 Work through the Step 2 plan checklist with the plan as the source of truth.
+
+Where the work has an issue, two moves in this step put a new plan on it before implementation resumes. When this step sends the work back to `research`, run it with the issue's number as its argument. When this step instead expands the plan's scope or discovery contract without going back to `research`, post the expanded plan on the issue as `research` Steps 6–7 post a plan.
 
 The **root** — the ref this change is measured from — is an input, supplied by the caller on `diff-root`'s terms. This skill resolves none: with none supplied, ask. State it, and pass it to Step 3.0's `todo-check` and Step 4's `done-check`.
 

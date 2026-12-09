@@ -18,7 +18,7 @@ Check whether `$ARGUMENTS` names an existing issue or is free text describing a 
 
 ## Step 1 — Read issue/task and form hypotheses
 
-1. For an existing issue, read it with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`, `<n>` being the issue number `$ARGUMENTS` names; when the read exits nonzero, stop and report its message. For a new task, use the free text.
+1. For an existing issue, read it with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`, `<n>` being the issue number `$ARGUMENTS` names; when the read exits nonzero, stop and report its message. A run that another run re-enters on the issue investigates what that run re-entered it for, which the calling run holds. For a new task, use the free text.
 
 2. Skim the project layout (directory tree, CLAUDE.md, key entry points). Do NOT deep-read files yet.
 
@@ -253,11 +253,11 @@ After Step 3 produces a plan and before the plan goes to the user for approval:
 
 Decide where the plan goes, based on what `$ARGUMENTS` resolves to:
 
-- **Existing single-scope issue** → Step 7 posts the plan as one comment on it, whatever number of commits the plan spans.
+- **Existing single-scope issue** → Step 7 posts the plan as one comment on it, whatever number of commits the plan spans. An existing issue that already holds a plan for this work (an umbrella's own Phases table or sub-tasks list is not one), an umbrella sub-issue among them, takes this route whatever its body lists, and the new plan says which earlier plan it replaces or amends.
 - **Existing umbrella issue** (the body contains a Phases table or sub-tasks list) → Step 7 files a sub-issue of it. Do not also post the plan as an umbrella comment.
 - **New task** → Step 7 files a new issue.
 
-When ambiguous, ask the user. Umbrella sub-issue is the D1 default.
+When ambiguous, ask the user. Umbrella sub-issue is the default.
 
 On the single-scope issue route, discharge the plan's evidence claims per `gh-body-conventions` § Evidence claims. Then run `gh-body-audit` on the plan body with artifact kind `issue`. Any ⚠ blocks presenting the plan on `gh-body-audit` step 4's terms. Present the plan and ask for approval before posting to GitHub. If the user requests changes, revise, re-discharge the plan's evidence claims, re-run `gh-body-audit`, and re-show. If the user declines the plan, post nothing and stop.
 
