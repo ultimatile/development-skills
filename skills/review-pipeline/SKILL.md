@@ -137,13 +137,13 @@ Runs only after the user has merged.
 
 - **A halted done-check stops the pipeline.** This binds every `/done-check` invocation here. A halted run emits no table. The step that invoked it does not complete: do not fix, do not commit, do not re-review. It has surfaced something to the user; that is where the pipeline waits.
 
-- **Prerequisite change.** When a finding's fix is a change that must land on the root as a PR of its own before this change, ask the user whether to land it first, before the finding is taken as its triage directs, including when a `/done-check` run takes it at its step 5. If the user agrees, the finding takes the `finding-triage` response that direction meets, and the run then:
+- **Prerequisite change.** When a valid finding's fix is a change that must land on the root as a PR of its own before this change, ask the user whether to land it first, before the finding's response is acted on, including when a `/done-check` run takes it at its step 5. Where the user agrees, the finding takes the `finding-triage` response that direction meets. Once each such finding of the triage has been asked about, and the user has agreed for at least one, the run:
 
-  1. files the prerequisite with `/file-issue`, or names an open issue that already carries it;
-  2. posts a hand-off comment on the work's issue, filing that issue with `/file-issue` first where the work has none, with `gh-post issue comment` after `/gh-body-audit` and the user's approval: it names the prerequisite's issue, the edit this change still owes, and the root, says the current branch is superseded, and gives the restart below;
+  1. files each prerequisite the user agreed to land first with `/file-issue`, or names an open issue that already carries it;
+  2. posts a hand-off comment on the work's issue, filing that issue with `/file-issue` first where the work has none, and posting the comment as `research` Steps 6–7 post a plan on an existing single-scope issue; it names each prerequisite's issue, the edits this change still owes, and the root, says the current branch is superseded, and gives the restart below;
   3. ends the pipeline there, closing the PR where Phase 2 has opened one; this takes precedence over every rule here that would carry the run on.
 
-  Once the prerequisite's PR merges or closes, the work restarts on a new branch the user cuts from the root — under `reimre`, as `/reimre <N> root:<root>`, `<N>` being the work's issue.
+  Once each prerequisite's PR merges or closes, the work restarts on a new branch the user cuts from the root, as `/reimre <N> root:<root>` where this run was under `reimre`, `<N>` being the work's issue.
 
 - **Done-check delta mode.** `done-check` defines the mode, what a delta report carries, and what its step 5 gate binds. Satisfy that gate before the subsequent `/stage-commit-push` rather than only the ⚠ the delta printed. Pay special attention to:
 
