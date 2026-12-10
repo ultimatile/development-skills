@@ -137,11 +137,11 @@ Runs only after the user has merged.
 
 - **A halted done-check stops the pipeline.** This binds every `/done-check` invocation here. A halted run emits no table. The step that invoked it does not complete: do not fix, do not commit, do not re-review. It has surfaced something to the user; that is where the pipeline waits.
 
-- **Prerequisite change.** When a finding's fix is a change that must land on the root as a PR of its own before this change, ask the user whether to land it first, before the finding is taken as its triage directs, including when a `/done-check` run triages it at its step 5. If the user agrees, the finding takes the `finding-triage` response that direction meets, and the run then:
+- **Prerequisite change.** When a finding's fix is a change that must land on the root as a PR of its own before this change, ask the user whether to land it first, before the finding is taken as its triage directs, including when a `/done-check` run takes it at its step 5. If the user agrees, the finding takes the `finding-triage` response that direction meets, and the run then:
 
   1. files the prerequisite with `/file-issue`, or names an open issue that already carries it;
   2. posts a hand-off comment on the work's issue, filing that issue with `/file-issue` first where the work has none, with `gh-post issue comment` after `/gh-body-audit` and the user's approval: it names the prerequisite's issue, the edit this change still owes, and the root, says the current branch is superseded, and gives the restart below;
-  3. ends the pipeline there, closing the PR where Phase 2 has opened one; this takes precedence over the rules against skipping done-check and codex review.
+  3. ends the pipeline there, closing the PR where Phase 2 has opened one; this takes precedence over every rule here that would carry the run on.
 
   Once the prerequisite's PR merges or closes, the work restarts on a new branch the user cuts from the root — under `reimre`, as `/reimre <N> root:<root>`, `<N>` being the work's issue.
 
