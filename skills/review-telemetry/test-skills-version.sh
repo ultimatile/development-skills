@@ -37,6 +37,7 @@ for sub in 'rev-parse --show-toplevel' 'describe --tags --always --dirty'; do
   if [[ "$cmd" != "git -C \"$placeholder/\" $sub" ]]; then
     echo "FAIL the skill's $verb command reads '$cmd', not 'git -C \"$placeholder/\" $sub'"
     fail=1
+    continue
   fi
   want=$(git -C "$here" $sub)
 
