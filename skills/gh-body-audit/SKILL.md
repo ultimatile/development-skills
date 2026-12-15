@@ -39,7 +39,7 @@ Exit 0 = clean, 1 = hits found (printed as `line:match`), 2 = usage / environmen
 
 ### 3. Cold-reader audit (fresh-context subagent)
 
-Dispatch a fresh-context subagent on Sonnet — under Claude Code, `Agent` with `subagent_type: "general-purpose"` and `model: "sonnet"`; where the harness offers no Sonnet, it inherits the session's own model instead. Pass only the body, the target repo name, and the artifact kind. Do NOT pass chat history, the plan, the author's prior messages, or any context about why the body is being filed.
+Dispatch a fresh-context subagent on Sonnet — under Claude Code, `Agent` with `subagent_type: "general-purpose"` and `model: "sonnet"`; where the harness offers no Sonnet, dispatch it on the session's own model instead. Pass only the body, the target repo name, and the artifact kind. Do NOT pass chat history, the plan, the author's prior messages, or any context about why the body is being filed.
 
 Prompt template:
 
