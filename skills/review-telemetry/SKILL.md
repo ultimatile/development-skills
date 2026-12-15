@@ -31,7 +31,7 @@ Reconstruct from the current conversation's triage records, from `git` / `gh` fo
     "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd | tr './' '--')/$CLAUDE_CODE_SESSION_ID.jsonl" | sort -u
   ```
 
-  The command reads Claude Code's transcript. Under another harness, read the two columns from the rows of that harness's own transcript of the session that record a model's response, as the command above keeps only the rows that name a model, and settle each field from its column as below; the model column holds the model id as that transcript writes it, an effort folded into the id included, and the effort column holds only what the harness records as effort on its own.
+  The command reads Claude Code's transcript. Under another harness, take the two columns from that harness's own record of the model and the effort that produced the session's responses, wherever in its transcript it keeps them, and settle each field from its column as below; the model column holds the model id as that record writes it, an effort folded into the id included, and the effort column holds only what the harness records as effort on its own.
 
   Each field is settled from its own column, independently of the other. A column holding one value throughout gives the field that value; a column holding two or more, or any empty cell, gives `null` with `gaps` naming what the column held. An effort column is empty for a session the harness recorded without one, which is why the columns are read apart: the same run can settle its model and not its effort. Claude Code's transcript writes the model id without the harness's context-variant marker, so the bare id is what lands here. Ask the user when the transcript is not readable.
 
