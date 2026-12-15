@@ -24,9 +24,11 @@ ln -s "$here" "$tmp/review-telemetry"
 fail=0
 # Each command the skill must run, as the skill must write it.
 for sub in 'rev-parse --show-toplevel' 'describe --tags --always --dirty'; do
-  # The command as the skill writes it, inside its inline code span.
+  # The whole inline code span that holds the command, as the skill writes it.
   verb=${sub%% *}
-  cmd=$(rg -o --no-filename "git -C \"\\\$\\{CLAUDE_SKILL_DIR\\}/?\" $verb[^\`]*" "$skill" || true)
+  span=$(rg -o --no-filename "\`[^\`]*git -C \"\\\$\\{CLAUDE_SKILL_DIR\\}/?\" $verb[^\`]*\`" "$skill" || true)
+  cmd=${span#\`}
+  cmd=${cmd%\`}
   if [[ -z "$cmd" ]]; then
     echo "FAIL no \`git -C ... $verb\` command in $skill"
     fail=1
