@@ -6,6 +6,8 @@ allowed-tools: Bash(*/copilot-review/scripts/pr-with-copilot-review.sh:*), Bash(
 
 # Copilot Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Create a GitHub PR, request Copilot review, poll until it arrives, and triage the results.
 
 ## How it works
@@ -13,8 +15,6 @@ Create a GitHub PR, request Copilot review, poll until it arrives, and triage th
 **Use `pr-with-copilot-review.sh` for the entire flow.** Do NOT create the PR separately with `gh pr create` and then try to poll.
 
 ### Normal mode: create PR + review + poll
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 ```bash
 ${CLAUDE_SKILL_DIR}/scripts/pr-with-copilot-review.sh --title "fix: foo" --body-file /tmp/body.md --base main

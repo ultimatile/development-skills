@@ -6,6 +6,8 @@ allowed-tools: Bash(uv run:*)
 
 # docreaper
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Audit comments and docstrings for prose their own referent already carries.
 Report every verdict, including every block kept.
 
@@ -26,8 +28,6 @@ Run the bundled extractor over the files Step 1 selected, in as many invocations
 ```bash
 uv run --script ${CLAUDE_SKILL_DIR}/referent.py <files...>
 ```
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 The first run on a machine fetches grammars into a local cache, so it needs network access.
 Treat a run that exits nonzero as having produced no output, discarding anything it printed before failing: exit 2 means Step 1's selection needs correcting, and any other failure names its own cause — the first run's grammar fetch failing without network is the recurring one. Resolve the cause and run it again.

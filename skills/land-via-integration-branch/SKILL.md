@@ -10,6 +10,8 @@ description: >-
 
 # Land via Integration Branch
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 A four-gate review cadence for landing a large change that does not fit a single PR, through a long-lived integration branch.
 
 | Gate | Trigger | Action | Baseline |
@@ -63,8 +65,6 @@ For PR `k` in the sequence (each PR is one or more units):
    ```bash
    "${CLAUDE_SKILL_DIR}/../run-codex/scripts/run-codex.sh" review --base <last-unit-approve-SHA>
    ```
-
-   Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
    Run it with a 600000 ms Bash timeout. When its status line reads `completed`, triage the findings in the file its `result:` line names under `finding-triage`, recording each one's validity and response, and take each P1 / P2 finding as its triage directs before continuing to the next unit; otherwise, report what the script printed to the user and wait for their direction. The baseline starts as the integration branch tip when PR `k` begins; advance it to the last approved SHA after each unit.
 

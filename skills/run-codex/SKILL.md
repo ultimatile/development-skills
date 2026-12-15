@@ -5,11 +5,11 @@ description: Run an OpenAI Codex CLI prompt or review non-interactively and repo
 
 # Run Codex
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Supported CLI baseline: codex-cli 0.170.0.
 
 ## Invocation
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 ```bash
 "${CLAUDE_SKILL_DIR}/scripts/run-codex.sh" prompt [--schema <schema-file>] <prompt-file>

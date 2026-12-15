@@ -5,6 +5,8 @@ description: Review an implementation plan with OpenAI Codex before coding, gett
 
 # Codex Plan Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Ask Codex to review an implementation plan against the actual codebase before implementation begins.
 
 ## Procedure
@@ -95,8 +97,6 @@ Run `mktemp -d`, write the prompt with the Write tool to a new file `<prompt-fil
 ```bash
 "${CLAUDE_SKILL_DIR}/../run-codex/scripts/run-codex.sh" prompt --schema "${CLAUDE_SKILL_DIR}/schema.json" <prompt-file>
 ```
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 Set the Bash timeout to 600000 ms.
 When the status line reads `completed`, triage the file the `result:` line names.

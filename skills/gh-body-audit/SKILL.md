@@ -6,6 +6,8 @@ allowed-tools: Bash(*/gh-body-audit/body-math-scan.sh:*)
 
 # GH Body Audit
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Two checks: a mechanical math scan (Unicode-math glyphs, the GitHub-unsupported macro `\operatorname`, inline math neutralized by an enclosing code span, and the `$$` delimiter), and a cold-reader audit delegated to a fresh-context subagent.
 
 ## Why a cold-reader subagent
@@ -28,8 +30,6 @@ EOF
 Determine: artifact kind (`issue` / `pr`), target repo (e.g., `owner/repo`) and its default branch, target language (`English` / `Japanese` / `matches-repo`, per `gh-body-conventions` § Language), and for a PR body its head and the branch it merges into.
 
 ### 2. Math scan
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 ```bash
 ${CLAUDE_SKILL_DIR}/body-math-scan.sh "$BODY_FILE"

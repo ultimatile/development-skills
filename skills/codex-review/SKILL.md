@@ -5,6 +5,8 @@ description: Pre-PR code review on the current branch using the OpenAI Codex CLI
 
 # Codex Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Orchestrate `codex exec review` to review branch changes and iterate on fixes.
 
 ## The root
@@ -14,8 +16,6 @@ The caller supplies the **root** — the ref the change under review is measured
 ## Core commands
 
 ### Review branch diff against base
-
-Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
 ```bash
 mb=$(git merge-base <root-rev> HEAD)
