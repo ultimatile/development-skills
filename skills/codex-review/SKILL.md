@@ -15,6 +15,8 @@ The caller supplies the **root** — the ref the change under review is measured
 
 ### Review branch diff against base
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 ```bash
 mb=$(git merge-base <root-rev> HEAD)
 test -n "$mb" || { echo "no merge base for <root>"; exit 1; }

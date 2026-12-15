@@ -7,6 +7,8 @@ description: Read a GitHub issue's title, body and every comment as one CommonMa
 
 ## Invocation
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 ```bash
 "${CLAUDE_SKILL_DIR}/scripts/read-issue.sh" <number> [--repo OWNER/REPO]
 ```

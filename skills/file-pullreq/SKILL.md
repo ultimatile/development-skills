@@ -23,6 +23,8 @@ A single descriptive line under ~70 characters. Use a conventional commit prefix
 
 ### 1. Confirm scope
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Before drafting, identify:
 
 - **Target repo and base branch.** Take the base branch the caller supplies. When the caller supplies none, ask the user for it. Resolve the repo with `gh repo view` if unclear.

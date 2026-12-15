@@ -10,6 +10,8 @@ Runs `research-and-implement` then `review-pipeline` back to back.
 
 **Issue:** #$ARGUMENTS
 
+Where this file still shows the placeholder `$` followed by `ARGUMENTS`, read it as the text this skill was invoked with.
+
 ## Flow
 
 1. **Phase A** — invoke `research-and-implement $ARGUMENTS`.

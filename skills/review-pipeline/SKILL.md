@@ -77,6 +77,8 @@ A finding can map to either `bug-to-contract`, `finding-to-audit`, both, or neit
 
 Skip when the work is not tied to an umbrella tracking issue. Trigger only when the merged-bound PR or its `Closes #N` references a sub-issue with a `Parent: #<umbrella>` line.
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 1. **Find the parent reference.** Read the sub-issue's body and comments with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <leaf#>`; when the read exits nonzero, stop and report its message. Look for a `Parent:` line in the body.
 
    No `Parent:` line → skip Phase 4a and 4b entirely.

@@ -9,6 +9,8 @@ End-to-end wrapper. Runs `research` (Phase 1) and `implement` (Phase 2) in seque
 
 **Issue:** #$ARGUMENTS
 
+Where this file still shows the placeholder `$` followed by `ARGUMENTS`, read it as the text this skill was invoked with.
+
 ## PHASE 0 — BRANCH AND ROOT BASELINE
 
 Before research begins, settle the working branch and the root the change will be measured from.

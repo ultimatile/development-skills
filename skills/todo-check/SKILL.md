@@ -11,7 +11,7 @@ Forward-looking preflight against the planned change. This skill is the **runner
 
 0. **Resolve the active rule sets.** Resolve two absolute paths first, and use them everywhere below: `<SKILLS_DIR>`, the directory holding this skill's own directory, and `<TARGET_ROOT>`, the project this preflight is for (cwd). Every read of a rule file — main context's as much as the subagent's — resolves against `<SKILLS_DIR>`, so both paths are resolved here and carried, never re-derived downstream.
 
-   `<SKILLS_DIR>` is `${CLAUDE_SKILL_DIR}/..`.
+   `<SKILLS_DIR>` is `${CLAUDE_SKILL_DIR}/..`. Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
    The rule sets applied are `quality-list` (base at `<SKILLS_DIR>/quality-list/SKILL.md`, language addenda at `<SKILLS_DIR>/quality-list/lang-<language>.md`) and `authoritative-text-rules` (at `<SKILLS_DIR>/authoritative-text-rules/SKILL.md`). Verify both SKILL.md files are present here before anything reads them. A rule set that is not there halts, reporting the file looked for and the directory looked in.
 
@@ -35,7 +35,7 @@ Forward-looking preflight against the planned change. This skill is the **runner
 
    **Main context MUST NOT load a purely-mechanical item's body** (the dual-lane `ported-code-attribution` body is the one exception, read in Step 3 for its contextual half). The subagent reads the index and those bodies in its own fresh context — it derives the mechanical-lane item set from the index itself; main only composes the prompt (scope description + the resolved paths) and dispatches.
 
-   Use the `Agent` tool with `subagent_type: "general-purpose"` and a prompt of the following shape:
+   Dispatch a fresh-context general-purpose subagent, with file and shell access, that inherits the session's own model rather than having one named — under Claude Code, the `Agent` tool with `subagent_type: "general-purpose"` and no `model` — with a prompt of the following shape:
 
    ```
    You are running a PREFLIGHT (not an audit) against a planned change,

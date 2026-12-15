@@ -29,6 +29,8 @@ Determine: artifact kind (`issue` / `pr`), target repo (e.g., `owner/repo`) and 
 
 ### 2. Math scan
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 ```bash
 ${CLAUDE_SKILL_DIR}/body-math-scan.sh "$BODY_FILE"
 ```
@@ -37,7 +39,7 @@ Exit 0 = clean, 1 = hits found (printed as `line:match`), 2 = usage / environmen
 
 ### 3. Cold-reader audit (fresh-context subagent)
 
-Invoke `Agent` with `subagent_type: "general-purpose"` and `model: "sonnet"`. Pass only the body, the target repo name, and the artifact kind. Do NOT pass chat history, the plan, the author's prior messages, or any context about why the body is being filed.
+Dispatch a fresh-context subagent on Sonnet — under Claude Code, `Agent` with `subagent_type: "general-purpose"` and `model: "sonnet"`; where the harness offers no Sonnet, it inherits the session's own model instead. Pass only the body, the target repo name, and the artifact kind. Do NOT pass chat history, the plan, the author's prior messages, or any context about why the body is being filed.
 
 Prompt template:
 
