@@ -35,7 +35,7 @@ Forward-looking preflight against the planned change. This skill is the **runner
 
    **Main context MUST NOT load a purely-mechanical item's body** (the dual-lane `ported-code-attribution` body is the one exception, read in Step 3 for its contextual half). The subagent reads the index and those bodies in its own fresh context — it derives the mechanical-lane item set from the index itself; main only composes the prompt (scope description + the resolved paths) and dispatches.
 
-   Dispatch a fresh-context general-purpose subagent, with file and shell access, on the session's own model — under Claude Code where no default subagent model is configured, the `Agent` tool with `subagent_type: "general-purpose"` and no `model` — with a prompt of the following shape:
+   Dispatch a fresh-context general-purpose subagent, with file and shell access, that inherits the session's own model rather than having one named — under Claude Code where no default subagent model is configured, the `Agent` tool with `subagent_type: "general-purpose"` and no `model` — with a prompt of the following shape:
 
    ```
    You are running a PREFLIGHT (not an audit) against a planned change,
