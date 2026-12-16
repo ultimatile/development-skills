@@ -6,6 +6,8 @@ allowed-tools: Bash(*/copilot-review/scripts/pr-with-copilot-review.sh:*), Bash(
 
 # Copilot Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Create a GitHub PR, request Copilot review, poll until it arrives, and triage the results.
 
 ## How it works

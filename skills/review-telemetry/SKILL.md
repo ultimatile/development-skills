@@ -21,17 +21,19 @@ Reconstruct from the current conversation's triage records, from `git` / `gh` fo
 
 - repo, PR number, pipeline skill name, diff stats (`gh pr view <N> --json additions,deletions,changedFiles`)
 
-- `skills_version` — the development-skills state the gates ran under, attested by the recording session: `git -C ~/.claude/skills/review-telemetry describe --tags --always --dirty`, recorded verbatim. Run-level. Ask the user when you cannot vouch that what came back names the state the gates ran under.
+- `skills_version` — the development-skills state the gates ran under, attested by the recording session: run `git -C "${CLAUDE_SKILL_DIR}/" rev-parse --show-toplevel` and `git -C "${CLAUDE_SKILL_DIR}/" describe --tags --always --dirty`; the first names the repository the second describes, and once that repository is a development-skills checkout, the second's output is recorded verbatim. Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded. Run-level. Ask the user when you cannot vouch that what came back names the state the gates ran under.
 
 - `fixer_model` and `fixer_effort` — the model and reasoning effort the run's triage and fix loops ran under, run-level. The recording session's transcript records them per message; read the pair of columns from it:
 
   ```bash
   jq -r 'select(.message.model != null and .message.model != "<synthetic>")
          | [.message.model, .effort] | @tsv' \
-    ~/.claude/projects/$(pwd | tr './' '--')/$CLAUDE_CODE_SESSION_ID.jsonl | sort -u
+    "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd | tr './' '--')/$CLAUDE_CODE_SESSION_ID.jsonl" | sort -u
   ```
 
-  Each field is settled from its own column, independently of the other. A column holding one value throughout gives the field that value; a column holding two or more, or any empty cell, gives `null` with `gaps` naming what the column held. An effort column is empty for a session the harness recorded without one, which is why the columns are read apart: the same run can settle its model and not its effort. The transcript writes the model id without the harness's context-variant marker, so the bare id is what lands here. Ask the user when the transcript is not readable.
+  The command reads Claude Code's transcript. Under another harness, take the two columns from that harness's own record of the model and the effort that produced the session's responses, wherever in its transcript it keeps them, and settle each field from its column as below; the model column holds the model id as that record writes it, an effort folded into the id included, and the effort column holds only what the harness records as effort on its own.
+
+  Each field is settled from its own column, independently of the other. A column holding one value throughout gives the field that value; a column holding two or more, or any empty cell, gives `null` with `gaps` naming what the column held. An effort column is empty for a session the harness recorded without one, which is why the columns are read apart: the same run can settle its model and not its effort. Claude Code's transcript writes the model id without the harness's context-variant marker, so the bare id is what lands here. Ask the user when the transcript is not readable.
 
   The read covers one session, so it settles these fields only for a run whose loops all ran in it. A run resumed in a later session — the loops that answered an earlier gate ran before this transcript begins — has loops it never saw, and a single-valued column says nothing about them: there the fields are `null` with `gaps` naming which loops fell outside. A gate that ran elsewhere does not put the loops outside, since the triage and fixes answering it still run here. Judge that from the run's own history, which the recording session has.
 

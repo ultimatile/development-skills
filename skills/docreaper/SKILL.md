@@ -6,6 +6,8 @@ allowed-tools: Bash(uv run:*)
 
 # docreaper
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Audit comments and docstrings for prose their own referent already carries.
 Report every verdict, including every block kept.
 

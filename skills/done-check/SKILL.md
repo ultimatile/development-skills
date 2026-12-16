@@ -11,7 +11,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
 0. **Resolve the active rule sets.** Resolve two absolute paths first, and use them everywhere below: `<SKILLS_DIR>`, the directory holding this skill's own directory, and `<TARGET_ROOT>`, the project under audit (cwd). Every read of a rule file — main context's as much as a subagent's — resolves against `<SKILLS_DIR>`, so both paths are resolved here and carried, never re-derived downstream.
 
-   `<SKILLS_DIR>` is `${CLAUDE_SKILL_DIR}/..`.
+   `<SKILLS_DIR>` is `${CLAUDE_SKILL_DIR}/..`. Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
    `quality-list` always applies: its base items live in `<SKILLS_DIR>/quality-list/SKILL.md`, and language-specific addenda at `<SKILLS_DIR>/quality-list/lang-<language>.md` realize them concretely. `authoritative-text-rules` applies conditionally, by the firing rule in Step 2.
 
@@ -39,7 +39,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
    Both prompts below carry the two absolute paths Step 0 resolved.
 
-   **Auditor 1 — `quality-list` mechanical lane.** Always dispatched. Use the `Agent` tool with `subagent_type: "general-purpose"` and a prompt of the following shape:
+   **Auditor 1 — `quality-list` mechanical lane.** Always dispatched. Dispatch a fresh-context general-purpose subagent, with file and shell access, that inherits the session's own model, the one this skill's main-context items run on, rather than having one named — under Claude Code where no default subagent model is configured, the `Agent` tool with `subagent_type: "general-purpose"` and no `model` — with a prompt of the following shape:
 
    ```
    You are auditing a diff under the `quality-list` quality rules.
@@ -112,7 +112,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
    The rule approximates because it has to: `authoritative-text-rules`' membership predicate is a property of a file's *content*, while a dispatch decision is available only over the diff's *paths*. No path-level test is exact, so the only real choice is which way it errs. It errs toward dispatching: a missed dispatch is an audit that silently did not happen, while a needless one costs one subagent that returns `⊘ N/A` rows. Deciding authoritatively which files qualify is that SSOT's Scope section, applied to file contents inside the subagent — main decides only whether to ask.
 
-   **Auditor 2 — `authoritative-text-rules`.** Dispatched only when the firing rule fires. Verify `<SKILLS_DIR>/authoritative-text-rules/SKILL.md` is present before dispatching, on the same terms Step 0 verified `quality-list`: absent halts the same way. Step 0 having found `quality-list` under this `<SKILLS_DIR>` narrows the cause — the directory is the right one, so what is missing is the rule set itself. Same tool and `subagent_type`, with a prompt of the following shape:
+   **Auditor 2 — `authoritative-text-rules`.** Dispatched only when the firing rule fires. Verify `<SKILLS_DIR>/authoritative-text-rules/SKILL.md` is present before dispatching, on the same terms Step 0 verified `quality-list`: absent halts the same way. Step 0 having found `quality-list` under this `<SKILLS_DIR>` narrows the cause — the directory is the right one, so what is missing is the rule set itself. Dispatched the same way, inheriting the same model, with a prompt of the following shape:
 
    ```
    You are auditing a diff under the `authoritative-text-rules` rules.

@@ -5,6 +5,8 @@ description: Narrow Codex pass on a newly added contract test, verifying it is n
 
 # Codex Contract-Test Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 A focused Codex pass that asks one question: **does this test express the contract its name/comment claims?** Secondary: any critical bug in the test code itself.
 
 This is *not* a full review — alternative test designs, additional test suggestions, and stylistic nits are explicitly out of scope.

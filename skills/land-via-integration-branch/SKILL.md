@@ -10,6 +10,8 @@ description: >-
 
 # Land via Integration Branch
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 A four-gate review cadence for landing a large change that does not fit a single PR, through a long-lived integration branch.
 
 | Gate | Trigger | Action | Baseline |

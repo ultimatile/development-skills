@@ -5,6 +5,8 @@ description: Draft and file a GitHub PR using gh-body-conventions and the PR bod
 
 # File Pull Request
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Draft a GitHub PR title and body that follow the user's conventions, show the draft for approval, then file via `gh-post` (or, in gate mode, hand off to a caller).
 
 ## Conventions

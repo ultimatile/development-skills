@@ -5,6 +5,8 @@ description: Review an implementation plan with OpenAI Codex before coding, gett
 
 # Codex Plan Review
 
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 Ask Codex to review an implementation plan against the actual codebase before implementation begins.
 
 ## Procedure

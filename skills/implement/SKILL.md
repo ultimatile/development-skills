@@ -9,6 +9,10 @@ GitHub-integrated executor for a research plan: surfaces plan-vs-actual drift an
 
 **Issue / task:** $ARGUMENTS
 
+Where this file still shows the placeholder `$` followed by `ARGUMENTS`, read it as the text this skill was invoked with.
+
+Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
+
 ## Step 1 — Retrieve the plan
 
 1. When `$ARGUMENTS` names an issue number `<n>`, read the issue and its comments using `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`; when the read exits nonzero, stop and report its message.
@@ -49,7 +53,7 @@ Before any implementation change, invoke `todo-check` against the plan, passing 
 
 Make recall deliberate once per session.
 
-1. Read `MEMORY.md` (index only).
+1. Read the harness's memory index (index only) — `MEMORY.md` under Claude Code. Where the harness keeps none, there are no active memory rules: say so and continue.
 2. For each entry whose one-line description plausibly intersects a unit in the Step 2 checklist, open and read it.
 3. Scope filter: entries the unit's description does not plausibly invoke are not active.
 
