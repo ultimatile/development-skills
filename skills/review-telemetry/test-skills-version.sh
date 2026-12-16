@@ -17,6 +17,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 skill="$here/SKILL.md"
 placeholder='${CLAUDE_SKILL_DIR}'
 
+# The "## Collect the run's facts" section only, where the skill runs them.
+section=$(awk '/^## / { on = ($0 == "## Collect the run'"'"'s facts") } on' "$skill")
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ln -s "$here" "$tmp/review-telemetry"
@@ -25,12 +28,14 @@ fail=0
 # Each command the skill must run, as the skill must write it.
 for sub in 'rev-parse --show-toplevel' 'describe --tags --always --dirty'; do
   # The whole inline code span that holds the command, as the skill writes it.
+  # It is run with the placeholder set as a shell variable, so the path reaches
+  # git as data whatever characters it holds.
   verb=${sub%% *}
-  span=$(rg -o --no-filename "\`[^\`]*git -C \"\\\$\\{CLAUDE_SKILL_DIR\\}/?\" $verb[^\`]*\`" "$skill" || true)
+  span=$(rg -o "\`[^\`]*git -C \"\\\$\\{CLAUDE_SKILL_DIR\\}/?\" $verb[^\`]*\`" <<<"$section" || true)
   cmd=${span#\`}
   cmd=${cmd%\`}
   if [[ -z "$cmd" ]]; then
-    echo "FAIL no \`git -C ... $verb\` command in $skill"
+    echo "FAIL no \`git -C ... $verb\` command in that section of $skill"
     fail=1
     continue
   fi
@@ -41,7 +46,7 @@ for sub in 'rev-parse --show-toplevel' 'describe --tags --always --dirty'; do
   fi
   want=$(git -C "$here" $sub)
 
-  if got=$(cd "$tmp" && eval "${cmd//"$placeholder"/"$tmp/review-telemetry"}" 2>&1) && [[ "$got" == "$want" ]]; then
+  if got=$(cd "$tmp" && CLAUDE_SKILL_DIR="$tmp/review-telemetry" && eval "$cmd" 2>&1) && [[ "$got" == "$want" ]]; then
     echo "ok   $sub, filled through a symlink: $got"
   else
     echo "FAIL $sub, filled through a symlink: got '$got', want '$want'"
@@ -49,7 +54,7 @@ for sub in 'rev-parse --show-toplevel' 'describe --tags --always --dirty'; do
   fi
 
   # Run from inside this checkout, where `git -C ""` would succeed.
-  if got=$(cd "$here" && eval "${cmd//"$placeholder"/""}" 2>&1); then
+  if got=$(cd "$here" && CLAUDE_SKILL_DIR="" && eval "$cmd" 2>&1); then
     echo "FAIL $sub, filled with nothing, succeeded: '$got'"
     fail=1
   else
