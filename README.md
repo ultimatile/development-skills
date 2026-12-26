@@ -82,6 +82,15 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 | `languages/Rust/rust-ffi-rule` | Rules for implementing a Rust safe wrapper around an external (C / Fortran / FFI) call |
 | `languages/Cpp/stdlib-audit` | Audit C++ source for known-bad standard library defaults via a TSV-driven, extensible rule table |
 
+## Mods
+
+A mod changes how Claude Code itself behaves.
+Each one is a plugin of its own, and the skills work without it.
+
+| Mod | Description |
+| -- | -- |
+| [`gate-lock`](mods/gate-lock/README.md) | Refuses to start a review gate while a different one, started by the same agent, is still running |
+
 ## Install
 
 ### development-skills
@@ -89,6 +98,12 @@ End-to-end development workflow skills for Claude Code — from a GitHub issue t
 ```bash
 claude plugin marketplace add ultimatile/development-skills
 claude plugin install development-skills
+```
+
+### gate-lock
+
+```bash
+claude plugin install gate-lock@development-skills
 ```
 
 ### gh-post

@@ -58,6 +58,16 @@ When adding or removing a skill, **both** lists must be updated in the same comm
 
 Language-specific skills go under `skills/languages/<Language>/<skill-name>/` (current examples: `skills/languages/Rust/cargo-mutants`, `skills/languages/Rust/rust-ffi-rule`). The marketplace.json `skills` entries use the relative path including the `languages/<Language>/` prefix.
 
+## Mods
+
+A mod is a Claude Code plugin made of event handlers. Each one lives under `mods/<name>/` and ships as a plugin of its own.
+
+- When adding or removing a mod, update its entry in `.claude-plugin/marketplace.json` → `plugins` and its row in the `README.md` mod table in the same commit.
+- Leave `version` out of the mod's `plugin.json` and out of its marketplace entry.
+- Under the commit rules above, a change to a mod takes the type, the scope and the version bump that the same change to a skill would, the mod's name standing for the skill's. A change confined to its tests is `chore`.
+- A skill's text neither names a mod nor relies on one being installed.
+- Before committing a change that touches a mod and leaves it in the repository, run `claude plugin validate mods/<name>` and `claude plugin test mods/<name>`.
+
 ## Worktree development
 
 Work on this repository in a **git worktree** by default. The main checkout is for reading and for the exceptional direct commit only. A worktree cannot check out `main` (the main checkout holds it), so worktree changes land through the "PR + squash merge" lane below.

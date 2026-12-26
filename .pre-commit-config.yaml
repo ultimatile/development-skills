@@ -18,3 +18,13 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+  # The gate-lock mod recognizes a gate by the text the skills launch it with.
+  # This fails when an edit to a skill, or to the mod, breaks the match.
+  - repo: local
+    hooks:
+      - id: gate-lock-launch-forms
+        name: gate-lock launch forms
+        language: node
+        entry: node mods/gate-lock/test-launch-forms.mjs
+        files: ^(skills/.*/SKILL\.md|mods/gate-lock/.*\.(ts|mjs))$
+        pass_filenames: false
