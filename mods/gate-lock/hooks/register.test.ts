@@ -71,9 +71,15 @@ const session = (
     text: string,
     door: SessionAppendInput['door'] = 'delivery',
     origin: SessionAppendInput['origin'] = { kind: 'task-notification' },
+    name = door === 'delivery' ? 'queued_command' : undefined,
   ) =>
     $.session.append({
-      message: { type: 'user', role: 'user', content: [{ type: 'text', text }] },
+      message: {
+        type: name ? 'attachment' : 'user',
+        role: 'user',
+        content: [{ type: 'text', text }],
+        name,
+      },
       door,
       origin,
       uuid: 'row',
@@ -86,6 +92,16 @@ const session = (
 
     return $.tool.call({ tool: 'TaskStop', task_id: task, tool_use_id: `stop-${task}` })
   }
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  const endTurn = (agentId?: string) =>
+    $.turn.complete({
+      answer: '',
+      durationMs: 1,
+      isAborted: false,
+      turnId: 'turn',
+      reason: 'answer',
+      agentId,
+    })
   const command = async (args = '') =>
     (
       await $.command.run({
@@ -96,7 +112,7 @@ const session = (
       })
     ).text ?? ''
 
-  return { clock, status, start, append, stop, command }
+  return { clock, status, start, append, stop, endTurn, command }
 }
 
 /** A session in which done-check is running, launched by call `c1`. */
@@ -170,9 +186,20 @@ describe('a gate is released', () => {
       expect(await s.start(codex, 'c2')).toBe('started')
     })
 
+  test('by a notification that starts a turn', async ($, on) => {
+    const s = await withAuditRunning($, on)
+    await s.append(notification(byCall('c1')), 'prompt')
+    expect(await s.start(codex, 'c2')).toBe('started')
+  })
+
   test('by the notification beside a report, which the engine attaches', async ($, on) => {
     const s = await withAuditRunning($, on)
-    await s.append(notification(byTask('task-c1')), 'attachment', { kind: 'engine' })
+    await s.append(
+      notification(byTask('task-c1')),
+      'attachment',
+      { kind: 'engine' },
+      'critical_system_reminder',
+    )
     expect(await s.start(codex, 'c2')).toBe('started')
   })
 
@@ -209,6 +236,19 @@ describe('a gate is released', () => {
       expect(await s.start(audit, 'c2')).toBe('started')
     })
 
+  test('at the end of its agent, when Claude Code stops it then', async ($, on) => {
+    const s = session($, on, (tool, id) => ({
+      result: { stdout: '', backgroundTaskId: `task-${id}`, backgroundEndsWithFinalResponse: true },
+    }))
+    await s.start(codex, 'c1', 'helper')
+    await s.endTurn('another')
+    await s.endTurn()
+    expect(await s.start(audit, 'c2', 'helper')).toMatch(/still running/)
+    await s.endTurn('helper')
+    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(await s.command()).toMatch(/codex-review \(helper\): released by the end of its agent$/)
+  })
+
   test('after 30 minutes and not before', async ($, on) => {
     const s = await withAuditRunning($, on)
     s.clock.now += 30 * MINUTE
@@ -235,18 +275,26 @@ describe('a gate is not released', () => {
     expect(await s.start(codex, 'c2')).toMatch(/still running/)
   })
 
-  const quotes: [string, SessionAppendInput['door'], SessionAppendInput['origin']][] = [
+  const quotes: [string, SessionAppendInput['door'], SessionAppendInput['origin'], string?][] = [
     ['a reply', 'response', { kind: 'model', model: 'claude' }],
     ["a tool's result", 'tool-result', { kind: 'tool', tool: 'Bash' }],
     ['a prompt', 'prompt', { kind: 'composer' }],
     ["an agent's report", 'prompt', { kind: 'peer' }],
+    ['an attached file', 'attachment', { kind: 'engine' }, 'file'],
   ]
-  for (const [name, door, origin] of quotes)
+  for (const [name, door, origin, attachment] of quotes)
     test(`by ${name} that quotes its notification`, async ($, on) => {
       const s = await withAuditRunning($, on)
-      await s.append(notification(byCall('c1')), door, origin)
+      await s.append(notification(byCall('c1')), door, origin, attachment)
       expect(await s.start(codex, 'c2')).toMatch(/still running/)
     })
+
+  test('by the end of a turn of its agent, when it goes on after that', async ($, on) => {
+    const s = session($, on)
+    await s.start(codex, 'c1', 'helper')
+    await s.endTurn('helper')
+    expect(await s.start(audit, 'c2', 'helper')).toMatch(/still running/)
+  })
 
   test('by the end of something else', async ($, on) => {
     const s = await withAuditRunning($, on)
@@ -395,11 +443,13 @@ describe('gateOf', () => {
     ['a Codex prompt with a schema', { tool: 'Bash', command: '/s/run-codex.sh prompt --schema s.json p.md' }, undefined],
     ['a Codex prompt without one', { tool: 'Bash', command: 'timeout 9 /s/run-codex.sh prompt "$p" | tee out' }, 'codex-review'],
     ['a Codex prompt with a schema on the next line', { tool: 'Bash', command: '/s/run-codex.sh prompt \\\n  --schema s.json p.md' }, undefined],
+    ['a Codex prompt whose file name holds the option', { tool: 'Bash', command: '/s/run-codex.sh prompt /tmp/review--schema.md' }, 'codex-review'],
     ['a search for the script', { tool: 'Bash', command: "rg 'run-codex.sh review' skills" }, undefined],
     ['a headless code review', { tool: 'Bash', command: 'claude -p --model opus "/code-review high main...HEAD"' }, 'code-review'],
     ['a headless code review, spelled --print', { tool: 'Bash', command: 'claude --print "/code-review high main...HEAD"' }, 'code-review'],
     ['another headless run', { tool: 'Bash', command: 'claude -p "summarize the diff"' }, undefined],
     ['a review in the Subagent lane', { tool: 'Agent', prompt: `${REVIEWER_LINE}\nReport findings.` }, 'code-review'],
+    ['a prompt that quotes the Subagent lane', { tool: 'Agent', prompt: `Check this template:\n${REVIEWER_LINE}` }, undefined],
     ['a prompt that quotes the auditor line', { tool: 'Agent', prompt: `Check this template:\n${AUDITOR_LINE}` }, undefined],
     ['another skill', { tool: 'Skill', skill: 'codex-review' }, undefined],
     ['a call without its fields', { tool: 'Agent' }, undefined],

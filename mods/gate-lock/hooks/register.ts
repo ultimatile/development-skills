@@ -6,6 +6,8 @@ type Lock = {
   owner: string
   startedAt: number
   taskId?: string
+  /** Whether Claude Code stops the task when its agent ends, and reports no end. */
+  isStoppedWithOwner?: boolean
 }
 
 /** The age past which a lock counts as one whose end was missed. */
@@ -123,7 +125,11 @@ export const register: Register = on => {
       const ran = await next(e)
       if (ran.deny === undefined) taskId = backgroundTaskOf(ran.result)
       const lock = locks.get(id)
-      if (lock) lock.taskId = taskId
+      if (lock) {
+        lock.taskId = taskId
+        lock.isStoppedWithOwner =
+          isRecord(ran.result) && ran.result.backgroundEndsWithFinalResponse === true
+      }
 
       return ran
     } finally {
@@ -146,13 +152,25 @@ export const register: Register = on => {
     return ran
   })
 
+  on('turn.complete', async ($, e, next) => {
+    release(
+      (_, lock) => lock.isStoppedWithOwner === true && lock.owner === e.agentId,
+      'the end of its agent',
+    )
+    $.ui.status(statusLine())
+
+    return next(e)
+  })
+
   on('session.append', async ($, e, next) => {
-    // Claude Code writes a notification itself. In a row from anyone else, such as
-    // a reply or a tool's result, the text of one is a quotation.
-    const isOwn = e.origin.kind === 'task-notification' || e.origin.kind === 'engine'
-    // A `queue` row records that a notification waits. The agent has the gate's
-    // result only once the notification itself is appended.
-    if (locks.size === 0 || !isOwn || e.door === 'queue') return next(e)
+    // The two rows in which Claude Code reports an end: the notification, and the
+    // reminder it puts beside a subagent's report. In any other row the text of a
+    // notification is a quotation, or the record that one waits in the queue,
+    // when the agent does not have the gate's result yet.
+    const isReport =
+      e.origin.kind === 'task-notification' ||
+      (e.origin.kind === 'engine' && e.message.name === 'critical_system_reminder')
+    if (locks.size === 0 || !isReport) return next(e)
 
     const ended = new Set(
       e.message.content.flatMap(block =>

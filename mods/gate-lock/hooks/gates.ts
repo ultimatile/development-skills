@@ -41,7 +41,7 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
     // A prompt with a schema reviews a plan or a contract test, not the change.
     // One without reviews the change, or asks about a finding of a review that
     // is being taken. No other gate may start then either, so it counts too.
-    if (codex && !(codex[1] === 'prompt' && /--schema\b/.test(codex[2] ?? '')))
+    if (codex && !(codex[1] === 'prompt' && /^\s+--schema\s/.test(codex[2] ?? '')))
       return 'codex-review'
 
     return HEADLESS_CODE_REVIEW.test(command) ? 'code-review' : undefined
@@ -52,7 +52,8 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
 
 /**
  * The id of the background task that a launch left running in this session, or
- * undefined when its result names none.
+ * undefined when its result names none. The result of a remote agent is not
+ * read: an auditor reads the working tree, which a remote one does not have.
  */
 export const backgroundTaskOf = (result: unknown): string | undefined => {
   if (!isRecord(result)) return undefined

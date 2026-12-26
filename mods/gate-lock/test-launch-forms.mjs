@@ -26,7 +26,7 @@ const prompts = text =>
  */
 const codexRuns = text =>
   [
-    ...all(text, /("\$\{CLAUDE_SKILL_DIR\}[^"\n]*\/run-codex\.sh" [^`\n]+)/g),
+    ...all(text, /("\$\{CLAUDE_SKILL_DIR\}[^"\n]*\/run-codex\.sh" (?:\\\n|[^`\n])+)/g),
     ...new Set(all(text, /`(run-codex\.sh [^`]+)`/g).map(run => `skills/run-codex/scripts/${run}`)),
   ].map(command => ({ tool: 'Bash', command }))
 
