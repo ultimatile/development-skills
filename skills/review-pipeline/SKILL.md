@@ -135,7 +135,7 @@ Runs only after the user has merged.
   6. Preserve the findings of the triage this pass answered whose response is still a local edit, and their topic classifications, for the next pass's oscillation check.
   7. Re-triage.
 
-- **One gate at a time.** Do not start a `/done-check`, `/code-review-gate` or `/codex-review` run while another such run is in progress, or while a finding of an earlier such run has not been taken as its triage directs, as `finding-triage` defines that. This holds also where the gate will run again on the final diff.
+- **One gate at a time.** Do not start a `/done-check`, `/code-review-gate` or `/codex-review` run while another such run is in progress, or while a finding of an earlier such run has not been taken as its triage directs, as `finding-triage` defines that. This holds also where the gate will run again on the final diff. A gate whose launch is refused because another review is still running has not run: start it once that review has ended and this rule allows, whatever its own skill says of a launch that fails.
 
 - **Never skip done-check, including in fix loops.** Every fix commit is itself a diff that can introduce new drift — especially `completion-hygiene` and `paired-artifact-drift`.
 

@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { backgroundTaskOf, endedIdsIn, gateOf, type Gate } from './gates'
+import { backgroundTaskOf, endedIdsIn, gateOf, isRecord, text, type Gate } from './gates'
 
 type Lock = {
   gate: Gate
@@ -34,25 +34,17 @@ export const register: Register = on => {
     return running.size ? `gate-lock: ${[...running].join(', ')} running` : 'gate-lock'
   }
 
-  const release = (id: string, now: number, how: string) => {
-    const lock = locks.get(id)
-    if (!lock) return
-    locks.delete(id)
-    record(
-      `${lock.gate} (${lock.owner}): released after ${seconds(now - lock.startedAt)} by ${how}`,
-    )
-  }
-
-  const releaseWhere = (
-    isEnded: (id: string, lock: Lock) => boolean,
-    now: number,
-    how: string,
-  ) => {
-    for (const [id, lock] of [...locks]) if (isEnded(id, lock)) release(id, now, how)
+  // Asks `$` for nothing, so that no failed call can leave an ended gate locked.
+  const release = (isEnded: (id: string, lock: Lock) => boolean, how: string) => {
+    for (const [id, lock] of [...locks]) {
+      if (!isEnded(id, lock)) continue
+      locks.delete(id)
+      record(`${lock.gate} (${lock.owner}): released by ${how}`)
+    }
   }
 
   const releaseLapsed = (now: number) =>
-    releaseWhere((_, lock) => now - lock.startedAt > LAPSE_MS, now, 'age')
+    release((_, lock) => now - lock.startedAt > LAPSE_MS, 'its age')
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -67,18 +59,23 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'gate-lock' }, async ($, e) => {
-    const now = await $.clock.now()
     const argument = e.args.trim()
-    if (argument !== '' && argument !== 'clear')
+    if (argument === 'clear') {
+      const count = locks.size
+      release(() => true, '/gate-lock clear')
+      $.ui.status(statusLine())
+
+      return { text: `Released: ${count}` }
+    }
+    if (argument !== '')
       return { text: `Unknown argument: ${argument}. Use /gate-lock or /gate-lock clear.` }
 
+    const now = await $.clock.now()
     releaseLapsed(now)
+    $.ui.status(statusLine())
     const running = [...locks.values()].map(
       lock => `${lock.gate} (${lock.owner}): running for ${seconds(now - lock.startedAt)}`,
     )
-    if (argument === 'clear') releaseWhere(() => true, now, '/gate-lock clear')
-    $.ui.status(statusLine())
-    if (argument === 'clear') return { text: `Released: ${running.length}` }
 
     return {
       text: [
@@ -112,16 +109,17 @@ export const register: Register = on => {
           `gate-lock: ${gate} was not started, because another review is still ` +
           `running: ${other.gate}, started ${seconds(now - other.startedAt)} ago. ` +
           `A fix for its findings changes the diff that ${gate} would review. ` +
-          `Wait for its result, take its findings, then make this call again.`,
+          `Wait for its result, take its findings, then make this call again. ` +
+          `If ${other.gate} is not running, ask the user to run /gate-lock clear.`,
       }
     }
 
     const id = e.tool_use_id
     locks.set(id, { gate, owner, startedAt: now })
-    $.ui.status(statusLine())
 
     let taskId: string | undefined
     try {
+      $.ui.status(statusLine())
       const ran = await next(e)
       if (ran.deny === undefined) taskId = backgroundTaskOf(ran.result)
       const lock = locks.get(id)
@@ -129,21 +127,19 @@ export const register: Register = on => {
 
       return ran
     } finally {
-      if (taskId === undefined) release(id, await $.clock.now(), 'the end of its call')
+      if (taskId === undefined) release(one => one === id, 'the end of its call')
       $.ui.status(statusLine())
     }
   })
 
-  // No notification follows a task that TaskStop ended.
+  // A task that TaskStop ended may send no notification. The result names the
+  // task by its id, whichever way the call named it.
   on('tool.call', { tool: 'TaskStop' }, async ($, e, next) => {
     const ran = await next(e)
-    if (ran.deny === undefined && ran.isError !== true) {
-      const now = await $.clock.now()
-      releaseWhere(
-        (_, lock) => lock.taskId !== undefined && lock.taskId === e.task_id,
-        now,
-        'TaskStop',
-      )
+    const stopped =
+      ran.isError !== true && isRecord(ran.result) ? ran.result.task_id : undefined
+    if (stopped !== undefined) {
+      release((_, lock) => lock.taskId === stopped, 'TaskStop')
       $.ui.status(statusLine())
     }
 
@@ -157,17 +153,13 @@ export const register: Register = on => {
 
     const ended = new Set(
       e.message.content.flatMap(block =>
-        block.type === 'text' && typeof block.text === 'string'
-          ? endedIdsIn(block.text)
-          : [],
+        block.type === 'text' ? endedIdsIn(text(block.text)) : [],
       ),
     )
     if (ended.size) {
-      const now = await $.clock.now()
-      releaseWhere(
+      release(
         (id, lock) =>
           ended.has(id) || (lock.taskId !== undefined && ended.has(lock.taskId)),
-        now,
         'a notification',
       )
       $.ui.status(statusLine())

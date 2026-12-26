@@ -1,5 +1,6 @@
-// Checks that gateOf recognizes the gate launches as the skill files write them,
-// and only those. The tests under hooks/ cannot do this: they cannot read files.
+// Checks that gateOf counts the launches listed under `cases`, in the words of
+// the skill files, as the gates given there, or as none. The tests under hooks/
+// cannot do this: they cannot read files.
 //
 // Run with: node mods/gate-lock/test-launch-forms.mjs
 // Needs a Node.js that runs TypeScript by itself (22.18, 23.6, or later).
@@ -49,7 +50,7 @@ const reviewLanes = text => {
 const lanes = reviewLanes(skill('code-review-gate'))
 
 // Where the launches are written, how many there are at least, the launches, and
-// the gate each must be read as. The number catches one that a rewording hides
+// the gate each must count as. The number catches one that a rewording hides
 // from the patterns above while others in the same file still match.
 const cases = [
   ['done-check, auditor prompts', 2, prompts(skill('done-check')), 'done-check'],

@@ -64,7 +64,7 @@ A mod is a Claude Code plugin made of event handlers. Each one lives under `mods
 
 - When adding or removing a mod, update its entry in `.claude-plugin/marketplace.json` → `plugins` and its row in the `README.md` mod table in the same commit.
 - Leave `version` out of the mod's `plugin.json` and out of its marketplace entry.
-- Under the commit rules above, a change to a mod takes the type, the scope and the version bump that the same change to a skill would, the mod's name standing for the skill's. A change confined to its tests is `chore`.
+- Under the commit rules above, a mod's `.claude-plugin/plugin.json` and the files under its `hooks/` other than tests are skill content, its `README.md` is documentation, and its tests are `chore`. In a scope, the mod's name stands where a skill's name would.
 - A skill's text neither names a mod nor relies on one being installed.
 - Before committing a change that touches a mod and leaves it in the repository, run `claude plugin validate mods/<name>` and `claude plugin test mods/<name>`.
 

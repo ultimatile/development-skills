@@ -9,7 +9,7 @@ While one of these gates is running, the mod refuses to start a different one an
 It does not refuse:
 
 - a gate that runs alone, such as a Codex review of a small change;
-- a second run of the gate that is already running, since `done-check` starts two auditors;
+- a second run of the gate that is already running, since `done-check` can start two auditors;
 - a gate that another agent of the session starts.
 
 It does not check that the findings of a finished gate were answered.
@@ -27,7 +27,7 @@ The status line shows `gate-lock` once the mod is loaded, and the running gate w
 
 | Command | Effect |
 | -- | -- |
-| `/gate-lock` | Lists the gates that are running, and those released or refused so far |
+| `/gate-lock` | Lists the gates that are running, and the last 20 that were released or refused |
 | `/gate-lock clear` | Releases every gate |
 
 ## When it lets a gate through
@@ -37,3 +37,4 @@ That covers a gate it does not recognize, a gate that has been running for more 
 A restart of Claude Code also begins with no gate running.
 
 The mod recognizes a gate by the text with which the skills of this repository launch it.
+A command that contains such text for another purpose, such as a search for it, counts as a gate while it runs.

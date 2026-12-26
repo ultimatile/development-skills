@@ -1,7 +1,7 @@
 export type Gate = 'done-check' | 'code-review' | 'codex-review'
 
-// The three patterns below match text that lives in the skills.
-// test-launch-forms.mjs checks them against the skill files.
+// AUDITOR, REVIEWER, RUN_CODEX and HEADLESS_CODE_REVIEW match text that lives in
+// the skills. test-launch-forms.mjs checks them against the skill files.
 
 // How the prompts of done-check's auditors begin.
 const AUDITOR =
@@ -17,12 +17,12 @@ const RUN_CODEX = /\/run-codex\.sh["']?\s+(review|prompt)\b([^\n;|&]*)/
 const HEADLESS_CODE_REVIEW =
   /\bclaude\b[^\n;|&]*\s(?:-p|--print)\b[^\n;|&]*\/code-review\b/
 
-const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+export const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-/** The review gate that a tool call starts, or undefined when it starts none. */
+/** The review gate that a tool call counts as, or undefined when it counts as none. */
 export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
   if (call.tool === 'Agent') {
     const prompt = text(call.prompt)
@@ -35,9 +35,12 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
     return call.skill === 'code-review' ? 'code-review' : undefined
 
   if (call.tool === 'Bash') {
-    const command = text(call.command)
+    // A command may continue over several lines.
+    const command = text(call.command).replaceAll('\\\n', ' ')
     const codex = RUN_CODEX.exec(command)
     // A prompt with a schema reviews a plan or a contract test, not the change.
+    // One without reviews the change, or asks about a finding of a review that
+    // is being taken. No other gate may start then either, so it counts too.
     if (codex && !(codex[1] === 'prompt' && /--schema\b/.test(codex[2] ?? '')))
       return 'codex-review'
 
@@ -48,8 +51,8 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
 }
 
 /**
- * The id of the background task that a launch left running, or undefined when
- * its work ended with the call.
+ * The id of the background task that a launch left running in this session, or
+ * undefined when its result names none.
  */
 export const backgroundTaskOf = (result: unknown): string | undefined => {
   if (!isRecord(result)) return undefined
@@ -59,14 +62,20 @@ export const backgroundTaskOf = (result: unknown): string | undefined => {
   return isRunning ? text(result.agentId) || undefined : undefined
 }
 
+const NOTIFICATION = /<task-notification>([\s\S]*?)<\/task-notification>/g
+
+const ID = /<(?:tool-use-id|task-id)>([^<]+)<\//g
+
 /**
- * The ids of the tool calls and of the background tasks that the task
- * notifications in `body` report as ended. A notification can carry either id
- * or both: the one beside a subagent's report names its task alone.
+ * The tool call ids and task ids that the task notifications in `body` report
+ * as ended. A notification without a status is about a task that goes on. One
+ * with a status carries either id or both ahead of it, and what follows can
+ * quote other ids. The one beside a subagent's report names its task alone.
  */
 export const endedIdsIn = (body: string): string[] =>
-  body.includes('<task-notification>')
-    ? [...body.matchAll(/<(?:tool-use-id|task-id)>([^<]+)<\//g)].map(
-        match => match[1] ?? '',
-      )
-    : []
+  [...body.matchAll(NOTIFICATION)].flatMap(([, notification = '']) => {
+    const status = notification.indexOf('<status>')
+    if (status === -1) return []
+
+    return [...notification.slice(0, status).matchAll(ID)].map(([, id = '']) => id)
+  })

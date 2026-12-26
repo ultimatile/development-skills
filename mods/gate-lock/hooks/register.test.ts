@@ -1,8 +1,10 @@
-import { describe, expect, mock, test, type Engine } from 'claude-code/testing'
-import type { On, SessionAppendInput, ToolCallArgs } from 'claude-code'
+import { describe, expect, test, type Engine } from 'claude-code/testing'
+import type { On, SessionAppendInput, ToolCallArgs, ToolCallResult } from 'claude-code'
 import { backgroundTaskOf, endedIdsIn, gateOf } from './gates'
 
 const AUDITOR_LINE = 'You are auditing a diff under the `quality-list` quality rules.'
+const REVIEWER_LINE =
+  'You are reviewing a change adversarially for bugs, contract drift, and quality issues.'
 
 const audit: ToolCallArgs = {
   tool: 'Agent',
@@ -34,24 +36,30 @@ const launched = (tool: string, task: string) => {
   return { status: 'async_launched', agentId: task }
 }
 
-/**
- * A session with the mod loaded. Each launch goes on in the background, its
- * task named after its call: call `c1` becomes task `task-c1`.
- */
-const session = ($: Engine, on: On) => {
-  const clock = mock.clock(on)
+/** The engine's answer to a launch that goes on in the background: call `c1` becomes task `task-c1`. */
+const goesOn = (tool: string, id: string) => ({ result: launched(tool, `task-${id}`) })
+
+/** A session with the mod loaded, in which the engine answers each launch with `answer`. */
+const session = (
+  $: Engine,
+  on: On,
+  answer: (tool: string, id: string) => ToolCallResult | Promise<ToolCallResult> = goesOn,
+) => {
+  const clock = { now: 0, isBroken: false }
+  on('clock.now', () => {
+    if (clock.isBroken) throw new Error('no clock')
+
+    return { value: clock.now }
+  })
   const status: (string | undefined)[] = []
   on('ui.status', (_, e) => {
     status.push(e.text)
 
     return { value: undefined }
   })
+  let stopAnswer: ToolCallResult = { result: {} }
   on('tool.call', (_, e) =>
-    e.tool === 'TaskStop'
-      ? e.task_id === 'unknown'
-        ? { result: 'no such task', isError: true }
-        : { result: {} }
-      : { result: launched(e.tool, `task-${e.tool_use_id}`) },
+    e.tool === 'TaskStop' ? stopAnswer : answer(e.tool, e.tool_use_id),
   )
 
   const start = async (call: ToolCallArgs, id: string, agentId?: string) => {
@@ -66,8 +74,14 @@ const session = ($: Engine, on: On) => {
       origin: { kind: 'task-notification' },
       uuid: 'row',
     })
-  const stop = (task: string) =>
-    $.tool.call({ tool: 'TaskStop', task_id: task, tool_use_id: `stop-${task}` })
+  const stop = (
+    task: string,
+    engineAnswer: ToolCallResult = { result: { message: 'stopped', task_id: task } },
+  ) => {
+    stopAnswer = engineAnswer
+
+    return $.tool.call({ tool: 'TaskStop', task_id: task, tool_use_id: `stop-${task}` })
+  }
   const command = async (args = '') =>
     (
       await $.command.run({
@@ -90,8 +104,9 @@ describe('a gate that is running', () => {
   test('refuses a different gate, naming itself', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
+    s.clock.now += 40_000
     expect(await s.start(codex, 'c2')).toMatch(
-      /codex-review was not started, because another review is still running: done-check/,
+      /codex-review was not started, because another review is still running: done-check, started 40 s ago\. .* If done-check is not running, ask the user to run \/gate-lock clear\.$/,
     )
   })
 
@@ -151,38 +166,57 @@ describe('a gate is released', () => {
     const s = session($, on)
     await s.start(codex, 'c1')
     await s.stop('task-c1')
+    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(await s.command()).toMatch(/released by TaskStop$/)
     expect(await s.start(audit, 'c2')).toBe('started')
   })
 
-  test('by the end of a call that leaves nothing running', async ($, on) => {
-    mock.clock(on)
-    on('ui.status', () => ({ value: undefined }))
-    on('tool.call', () => ({ result: { stdout: 'status: completed', stderr: '' } }))
-    await $.tool.call({ ...codex, tool_use_id: 'c1' })
-    const next = await $.tool.call({ ...audit, tool_use_id: 'c2' })
-    expect(next.deny).toBeUndefined()
+  test('by a TaskStop that names the task in another way', async ($, on) => {
+    const s = session($, on)
+    await s.start(audit, 'c1')
+    await s.stop('auditor', { result: { message: 'stopped', task_id: 'task-c1' } })
+    expect(await s.start(codex, 'c2')).toBe('started')
   })
 
-  test('by a call that is declined', async ($, on) => {
-    mock.clock(on)
-    on('ui.status', () => ({ value: undefined }))
-    on('tool.call', (_, e) => (e.tool === 'Bash' ? { deny: 'declined' } : { result: {} }))
-    await $.tool.call({ ...codex, tool_use_id: 'c1' })
-    const next = await $.tool.call({ ...audit, tool_use_id: 'c2' })
-    expect(next.deny).toBeUndefined()
-  })
+  for (const [name, answer] of [
+    ['ends with its call', () => ({ result: { stdout: 'status: completed', stderr: '' } })],
+    ['is declined', () => ({ deny: 'declined' })],
+    [
+      'fails',
+      () => {
+        throw new Error('the tool broke')
+      },
+    ],
+  ] as const)
+    test(`when it ${name}`, async ($, on) => {
+      const s = session($, on, (tool, id) => (id === 'c1' ? answer() : goesOn(tool, id)))
+      await s.start(codex, 'c1').catch(() => undefined)
+      expect(s.status.at(-1)).toBe('gate-lock')
+      expect(await s.command()).toMatch(/released by the end of its call$/)
+      expect(await s.start(audit, 'c2')).toBe('started')
+    })
 
   test('after 30 minutes and not before', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
-    await s.clock.advance(30 * MINUTE)
+    s.clock.now += 30 * MINUTE
     expect(await s.start(codex, 'c2')).toMatch(/still running: done-check/)
-    await s.clock.advance(1)
+    s.clock.now += 1
     expect(await s.start(codex, 'c3')).toBe('started')
+    expect(await s.command()).toMatch(/done-check \(main conversation\): released by its age$/)
   })
 })
 
 describe('a gate is not released', () => {
+  test('by a notification that it is still running', async ($, on) => {
+    const s = session($, on)
+    await s.start(codex, 'c1')
+    await s.append(
+      `<task-notification>\n${byTask('task-c1')}\n<summary>It seems to wait for input</summary>\n</task-notification>`,
+    )
+    expect(await s.start(audit, 'c2')).toMatch(/still running/)
+  })
+
   test('by a notification that only waits in the queue', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
@@ -195,24 +229,43 @@ describe('a gate is not released', () => {
     await s.start(audit, 'c1')
     await s.append(notification(byTask('task-c9'), byCall('c9')))
     await s.stop('task-c9')
-    await s.stop('unknown')
     expect(await s.start(codex, 'c2')).toMatch(/still running/)
   })
+
+  for (const [name, answer] of [
+    ['fails', { result: { message: 'failed', task_id: 'task-c1' }, isError: true }],
+    ['is declined', { deny: 'declined' }],
+  ] as const)
+    test(`by a TaskStop that ${name}`, async ($, on) => {
+      const s = session($, on)
+      await s.start(audit, 'c1')
+      await s.stop('task-c1', answer)
+      expect(await s.start(codex, 'c2')).toMatch(/still running/)
+    })
 })
 
-test('a hook that fails lets the gate start', async ($, on) => {
-  let isClockBroken = false
-  on('clock.now', () => {
-    if (isClockBroken) throw new Error('no clock')
-
-    return { value: 0 }
+describe('when the clock fails', () => {
+  test('a gate starts, whatever is running', async ($, on) => {
+    const s = session($, on)
+    await s.start(audit, 'c1')
+    s.clock.isBroken = true
+    expect(await s.start(codex, 'c2')).toBe('started')
   })
-  on('ui.status', () => ({ value: undefined }))
-  on('tool.call', (_, e) => ({ result: launched(e.tool, `task-${e.tool_use_id}`) }))
-  await $.tool.call({ ...audit, tool_use_id: 'c1' })
-  expect((await $.tool.call({ ...codex, tool_use_id: 'c2' })).deny).toBeDefined()
-  isClockBroken = true
-  expect((await $.tool.call({ ...codex, tool_use_id: 'c3' })).deny).toBeUndefined()
+
+  const ends: [string, (s: ReturnType<typeof session>) => Promise<unknown>][] = [
+    ['a notification', s => s.append(notification(byCall('c1')))],
+    ['TaskStop', s => s.stop('task-c1')],
+    ['/gate-lock clear', s => s.command('clear')],
+  ]
+  for (const [name, end] of ends)
+    test(`a gate is still released by ${name}`, async ($, on) => {
+      const s = session($, on)
+      await s.start(audit, 'c1')
+      s.clock.isBroken = true
+      await end(s)
+      s.clock.isBroken = false
+      expect(await s.start(codex, 'c2')).toBe('started')
+    })
 })
 
 describe('/gate-lock', () => {
@@ -220,43 +273,104 @@ describe('/gate-lock', () => {
     const s = session($, on)
     await s.start(audit, 'c1')
     await s.start(codex, 'c2')
-    await s.clock.advance(5000)
+    s.clock.now += 5000
+    await s.append(notification(byCall('c1')))
+    await s.start(review, 'c3')
+    s.clock.now += 2000
     expect(await s.command()).toBe(
       [
         'Running:',
-        'done-check (main conversation): running for 5 s',
+        'code-review (main conversation): running for 2 s',
         'Released or refused:',
         'codex-review (main conversation): refused while done-check was running',
+        'done-check (main conversation): released by a notification',
       ].join('\n'),
     )
+  })
+
+  test('keeps the last 20 releases and refusals', async ($, on) => {
+    const s = session($, on)
+    await s.start(audit, 'c0')
+    await s.start(review, 'c1')
+    for (let i = 2; i <= 21; i++) await s.start(codex, `c${i}`)
+    const lines = (await s.command()).split('\n').slice(3)
+    expect(lines.length).toBe(20)
+    expect(lines.filter(line => line.startsWith('code-review'))).toEqual([])
   })
 
   test('does not list a lapsed gate as running', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
-    await s.clock.advance(31 * MINUTE)
+    s.clock.now += 31 * MINUTE
     expect(await s.command()).toMatch(/^Running:\nnone\n/)
+    expect(s.status.at(-1)).toBe('gate-lock')
   })
 
   test('releases every gate on clear', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
+    expect(await s.command(' clear ')).toBe('Released: 1')
+    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(await s.command()).toMatch(/released by \/gate-lock clear$/)
+    expect(await s.start(codex, 'c2')).toBe('started')
+  })
+
+  test('releases on clear a gate whose launch has not returned', async ($, on) => {
+    let finish = () => {}
+    let signalWaiting = () => {}
+    const isWaiting = new Promise<void>(resolve => {
+      signalWaiting = resolve
+    })
+    const s = session($, on, (tool, id) => {
+      if (id !== 'c1') return goesOn(tool, id)
+
+      return new Promise(resolve => {
+        finish = () => resolve(goesOn(tool, id))
+        signalWaiting()
+      })
+    })
+    const launch = s.start(audit, 'c1')
+    await isWaiting
+    expect(s.status.at(-1)).toBe('gate-lock: done-check running')
     expect(await s.command('clear')).toBe('Released: 1')
+    finish()
+    expect(await launch).toBe('started')
     expect(await s.start(codex, 'c2')).toBe('started')
   })
 
   test('refuses an argument it does not know, and changes nothing', async ($, on) => {
     const s = session($, on)
     await s.start(audit, 'c1')
-    expect(await s.command('claer')).toMatch(/^Unknown argument: claer/)
+    expect(await s.command('claer')).toBe(
+      'Unknown argument: claer. Use /gate-lock or /gate-lock clear.',
+    )
     expect(await s.start(codex, 'c2')).toMatch(/still running/)
   })
 })
 
-test('the status line names the running gate, then only the mod', async ($, on) => {
+test('a session starts with the command and the status line', async ($, on) => {
+  const s = session($, on)
+  const commands: unknown[] = []
+  on('command.register', (_, e) => {
+    commands.push([e.name, e.argumentHint, e.immediate])
+
+    return { value: { command: e.name } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  expect(commands).toEqual([['gate-lock', '[clear]', true]])
+  expect(s.status).toEqual(['gate-lock'])
+})
+
+test('the status line names each running gate once, then only the mod', async ($, on) => {
   const s = session($, on)
   await s.start(audit, 'c1')
+  await s.start(rulesAudit, 'c2')
   expect(s.status.at(-1)).toBe('gate-lock: done-check running')
+  await s.start(codex, 'c3', 'helper')
+  expect(s.status.at(-1)).toBe('gate-lock: done-check, codex-review running')
+  expect(await s.command()).toMatch(/\ncodex-review \(helper\): running for 0 s\n/)
+  await s.append(notification(byCall('c2')) + notification(byCall('c3')))
   await s.append(notification(byCall('c1')))
   expect(s.status.at(-1)).toBe('gate-lock')
 })
@@ -265,9 +379,12 @@ describe('gateOf', () => {
   for (const [name, call, gate] of [
     ['a Codex prompt with a schema', { tool: 'Bash', command: '/s/run-codex.sh prompt --schema s.json p.md' }, undefined],
     ['a Codex prompt without one', { tool: 'Bash', command: 'timeout 9 /s/run-codex.sh prompt "$p" | tee out' }, 'codex-review'],
+    ['a Codex prompt with a schema on the next line', { tool: 'Bash', command: '/s/run-codex.sh prompt \\\n  --schema s.json p.md' }, undefined],
     ['a search for the script', { tool: 'Bash', command: "rg 'run-codex.sh review' skills" }, undefined],
     ['a headless code review', { tool: 'Bash', command: 'claude -p --model opus "/code-review high main...HEAD"' }, 'code-review'],
+    ['a headless code review, spelled --print', { tool: 'Bash', command: 'claude --print "/code-review high main...HEAD"' }, 'code-review'],
     ['another headless run', { tool: 'Bash', command: 'claude -p "summarize the diff"' }, undefined],
+    ['a review in the Subagent lane', { tool: 'Agent', prompt: `${REVIEWER_LINE}\nReport findings.` }, 'code-review'],
     ['a prompt that quotes the auditor line', { tool: 'Agent', prompt: `Check this template:\n${AUDITOR_LINE}` }, undefined],
     ['another skill', { tool: 'Skill', skill: 'codex-review' }, undefined],
     ['a call without its fields', { tool: 'Agent' }, undefined],
@@ -281,15 +398,27 @@ describe('gateOf', () => {
 test('backgroundTaskOf reads the task of each kind of launch', () => {
   for (const tool of ['Agent', 'Bash', 'Skill'])
     expect(backgroundTaskOf(launched(tool, 'task'))).toBe('task')
-  for (const ended of [{ status: 'completed', agentId: 'task' }, { stdout: '' }, 'text', null])
+  for (const ended of [
+    { status: 'completed', agentId: 'task' },
+    { status: 'forked', agentId: 'task' },
+    { stdout: '' },
+    'text',
+    null,
+  ])
     expect(backgroundTaskOf(ended)).toBeUndefined()
 })
 
-test('endedIdsIn reads every notification and nothing else', () => {
+test('endedIdsIn reads the ids of every notification that has a status', () => {
   expect(endedIdsIn(notification(byTask('a'), byCall('b')) + notification(byTask('c')))).toEqual([
     'a',
     'b',
     'c',
   ])
   expect(endedIdsIn(byTask('a'))).toEqual([])
+  expect(endedIdsIn(`<task-notification>${byTask('a')}</task-notification>`)).toEqual([])
+  expect(
+    endedIdsIn(
+      `<task-notification>${byTask('a')}<status>completed</status><result>${byTask('b')}</result></task-notification>`,
+    ),
+  ).toEqual(['a'])
 })
