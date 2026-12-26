@@ -30,6 +30,13 @@ const codexRuns = text =>
     ...new Set(all(text, /`(run-codex\.sh [^`]+)`/g).map(run => `skills/run-codex/scripts/${run}`)),
   ].map(command => ({ tool: 'Bash', command }))
 
+/** A run of the script by the path that a skill gives for its short name. */
+const namedScript = text =>
+  all(text, /`run-codex\.sh` is `([^`]+)`/g).map(path => ({
+    tool: 'Bash',
+    command: `${path} review`,
+  }))
+
 /** The launches of code-review-gate's lanes, with the review command put in. */
 const reviewLanes = text => {
   const [review = ''] = all(text, /The \*\*review command\*\* is `([^`]+)`/g)
@@ -61,6 +68,7 @@ const cases = [
   ['code-review-gate, Headless lane', 1, lanes.headless, 'code-review'],
   ['code-review-gate, Subagent lane', 1, lanes.subagent, 'code-review'],
   ['codex-review, Codex runs', 8, codexRuns(skill('codex-review')), 'codex-review'],
+  ['codex-review, path of the script', 1, namedScript(skill('codex-review')), 'codex-review'],
   ['land-via-integration-branch, Codex runs', 2, codexRuns(skill('land-via-integration-branch')), 'codex-review'],
   ['review-pipeline, Codex runs', 1, codexRuns(skill('review-pipeline')), 'codex-review'],
   ['codex-plan-review, Codex runs', 1, codexRuns(skill('codex-plan-review')), undefined],

@@ -1,7 +1,8 @@
 export type Gate = 'done-check' | 'code-review' | 'codex-review'
 
 // AUDITOR, REVIEWER, RUN_CODEX and HEADLESS_CODE_REVIEW match text that lives in
-// the skills. test-launch-forms.mjs checks them against the skill files.
+// the skills. test-launch-forms.mjs checks them against the skill files. Beyond
+// that text they cover the variations seen in use, and no others on purpose.
 
 // How the prompts of done-check's auditors begin.
 const AUDITOR =
@@ -53,7 +54,7 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
 /**
  * The id of the background task that a launch left running in this session, or
  * undefined when its result names none. The result of a remote agent is not
- * read: an auditor reads the working tree, which a remote one does not have.
+ * read: no skill launches a gate as one.
  */
 export const backgroundTaskOf = (result: unknown): string | undefined => {
   if (!isRecord(result)) return undefined

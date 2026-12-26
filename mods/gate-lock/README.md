@@ -36,5 +36,6 @@ The mod lets a gate start whenever it cannot tell that another is running.
 That covers a gate it does not recognize, a gate that has been running for more than 30 minutes, and a fault in the mod itself.
 A restart of Claude Code also begins with no gate running.
 
-The mod recognizes a gate by the text with which the skills of this repository launch it.
+The mod recognizes a gate by the text with which the skills of this repository launch it, and by the variations of that text seen in use.
+It lets a launch that is written in any other way through on purpose; such a form is added once it turns up in use.
 A command that contains such text for another purpose, such as a search for it, counts as a gate while it runs.
