@@ -17,6 +17,8 @@ const HISTORY_LENGTH = 20
 
 const MAIN = 'main conversation'
 
+const nameOf = ({ gate, owner }: Pick<Lock, 'gate' | 'owner'>) => `${gate} (${owner})`
+
 const seconds = (ms: number) => `${Math.round(ms / 1000)} s`
 
 export const register: Register = on => {
@@ -41,7 +43,7 @@ export const register: Register = on => {
     for (const [id, lock] of [...locks]) {
       if (!isEnded(id, lock)) continue
       locks.delete(id)
-      record(`${lock.gate} (${lock.owner}): released by ${how}`)
+      record(`${nameOf(lock)}: released by ${how}`)
     }
   }
 
@@ -76,7 +78,7 @@ export const register: Register = on => {
     releaseLapsed(now)
     $.ui.status(statusLine())
     const running = [...locks.values()].map(
-      lock => `${lock.gate} (${lock.owner}): running for ${seconds(now - lock.startedAt)}`,
+      lock => `${nameOf(lock)}: running for ${seconds(now - lock.startedAt)}`,
     )
 
     return {
@@ -104,7 +106,7 @@ export const register: Register = on => {
       lock => lock.owner === owner && lock.gate !== gate,
     )
     if (other) {
-      record(`${gate} (${owner}): refused while ${other.gate} was running`)
+      record(`${nameOf({ gate, owner })}: refused while ${other.gate} was running`)
 
       return {
         deny:
@@ -126,6 +128,8 @@ export const register: Register = on => {
       if (ran.deny === undefined) taskId = backgroundTaskOf(ran.result)
       const lock = locks.get(id)
       if (lock) {
+        // In time for any notification: Claude Code appends one only after every
+        // call of the message that launched the task has returned.
         lock.taskId = taskId
         lock.isStoppedWithOwner =
           isRecord(ran.result) && ran.result.backgroundEndsWithFinalResponse === true

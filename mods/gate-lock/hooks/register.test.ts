@@ -374,10 +374,12 @@ describe('/gate-lock', () => {
 
   test('releases every gate on clear', async ($, on) => {
     const s = await withAuditRunning($, on)
-    expect(await s.command(' clear ')).toBe('Released: 1')
+    await s.start(codex, 'c2', 'helper')
+    expect(await s.command(' clear ')).toBe('Released: 2')
     expect(s.status.at(-1)).toBe('gate-lock')
     expect(await s.command()).toMatch(/released by \/gate-lock clear$/)
-    expect(await s.start(codex, 'c2')).toBe('started')
+    expect(await s.start(codex, 'c3')).toBe('started')
+    expect(await s.start(audit, 'c4', 'helper')).toBe('started')
   })
 
   test('releases on clear a gate whose launch has not returned', async ($, on) => {
