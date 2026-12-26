@@ -1,0 +1,5 @@
+{
+  "name": "gate-lock",
+  "description": "Refuses to start a review gate while a different one, started by the same agent, is still running",
+  "license": "MIT"
+}
