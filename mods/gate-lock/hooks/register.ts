@@ -158,7 +158,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     release(
-      (_, lock) => lock.isStoppedWithOwner === true && lock.owner === e.agentId,
+      (_, lock) => lock.isStoppedWithOwner === true && lock.owner === (e.agentId ?? MAIN),
       'the end of its agent',
     )
     $.ui.status(statusLine())

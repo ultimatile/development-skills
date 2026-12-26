@@ -236,18 +236,23 @@ describe('a gate is released', () => {
       expect(await s.start(audit, 'c2')).toBe('started')
     })
 
-  test('at the end of its agent, when Claude Code stops it then', async ($, on) => {
-    const s = session($, on, (tool, id) => ({
-      result: { stdout: '', backgroundTaskId: `task-${id}`, backgroundEndsWithFinalResponse: true },
-    }))
-    await s.start(codex, 'c1', 'helper')
-    await s.endTurn('another')
-    await s.endTurn()
-    expect(await s.start(audit, 'c2', 'helper')).toMatch(/still running/)
-    await s.endTurn('helper')
-    expect(s.status.at(-1)).toBe('gate-lock')
-    expect(await s.command()).toMatch(/codex-review \(helper\): released by the end of its agent$/)
-  })
+  for (const [agent, owner, others] of [
+    ['a subagent', 'helper', ['another', undefined]],
+    ['the main conversation', undefined, ['another']],
+  ] as const)
+    test(`at the end of ${agent}, when Claude Code stops it then`, async ($, on) => {
+      const s = session($, on, (_, id) => ({
+        result: { stdout: '', backgroundTaskId: `task-${id}`, backgroundEndsWithFinalResponse: true },
+      }))
+      await s.start(codex, 'c1', owner)
+      for (const other of others) await s.endTurn(other)
+      expect(await s.start(audit, 'c2', owner)).toMatch(/still running/)
+      await s.endTurn(owner)
+      expect(s.status.at(-1)).toBe('gate-lock')
+      expect(await s.command()).toMatch(
+        `codex-review (${owner ?? 'main conversation'}): released by the end of its agent`,
+      )
+    })
 
   test('after 30 minutes and not before', async ($, on) => {
     const s = await withAuditRunning($, on)
