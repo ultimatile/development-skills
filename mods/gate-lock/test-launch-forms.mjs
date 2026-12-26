@@ -20,12 +20,15 @@ const prompts = text =>
     prompt: prompt.replaceAll(/^ +/gm, ''),
   }))
 
-/** The distinct Codex runs a skill directs, some written with the script's path and some without. */
+/**
+ * The Codex runs a skill directs: every command that has the script's path, and
+ * each distinct form that the text names without it.
+ */
 const codexRuns = text =>
-  [...new Set([
+  [
     ...all(text, /("\$\{CLAUDE_SKILL_DIR\}[^"\n]*\/run-codex\.sh" [^`\n]+)/g),
-    ...all(text, /`(run-codex\.sh [^`]+)`/g).map(run => `skills/run-codex/scripts/${run}`),
-  ])].map(command => ({ tool: 'Bash', command }))
+    ...new Set(all(text, /`(run-codex\.sh [^`]+)`/g).map(run => `skills/run-codex/scripts/${run}`)),
+  ].map(command => ({ tool: 'Bash', command }))
 
 /** The launches of code-review-gate's lanes, with the review command put in. */
 const reviewLanes = text => {
@@ -57,7 +60,7 @@ const cases = [
   ['code-review-gate, Direct lane', 1, lanes.direct, 'code-review'],
   ['code-review-gate, Headless lane', 1, lanes.headless, 'code-review'],
   ['code-review-gate, Subagent lane', 1, lanes.subagent, 'code-review'],
-  ['codex-review, Codex runs', 7, codexRuns(skill('codex-review')), 'codex-review'],
+  ['codex-review, Codex runs', 8, codexRuns(skill('codex-review')), 'codex-review'],
   ['land-via-integration-branch, Codex runs', 2, codexRuns(skill('land-via-integration-branch')), 'codex-review'],
   ['review-pipeline, Codex runs', 1, codexRuns(skill('review-pipeline')), 'codex-review'],
   ['codex-plan-review, Codex runs', 1, codexRuns(skill('codex-plan-review')), undefined],

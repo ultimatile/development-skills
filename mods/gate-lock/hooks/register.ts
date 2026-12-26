@@ -147,9 +147,12 @@ export const register: Register = on => {
   })
 
   on('session.append', async ($, e, next) => {
+    // Claude Code writes a notification itself. In a row from anyone else, such as
+    // a reply or a tool's result, the text of one is a quotation.
+    const isOwn = e.origin.kind === 'task-notification' || e.origin.kind === 'engine'
     // A `queue` row records that a notification waits. The agent has the gate's
     // result only once the notification itself is appended.
-    if (locks.size === 0 || e.door === 'queue') return next(e)
+    if (locks.size === 0 || !isOwn || e.door === 'queue') return next(e)
 
     const ended = new Set(
       e.message.content.flatMap(block =>

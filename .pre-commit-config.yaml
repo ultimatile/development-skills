@@ -25,6 +25,8 @@ repos:
       - id: gate-lock-launch-forms
         name: gate-lock launch forms
         language: node
+        # Runs TypeScript by itself, which the test relies on.
+        language_version: 24.24.0
         entry: node mods/gate-lock/test-launch-forms.mjs
         files: ^(skills/.*/SKILL\.md|mods/gate-lock/.*\.(ts|mjs))$
         pass_filenames: false
