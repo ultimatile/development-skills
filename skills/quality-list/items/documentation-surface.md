@@ -11,7 +11,7 @@ For each passage, name what its surface documents — the function a docstring s
    - a list of members that the declarations beside it already list, as a type's docstring listing its fields is;
    - a fact other documentation states, where a reference to it would serve this reader. A reader who acts from this surface alone, such as one reading an error message or `--help`, is not served by a reference;
    - advice on what to change that follows from a condition this surface states, as "reorder the list" follows from the condition on its order.
-3. **Perishable** — a reason given for the code that goes past the outside behavior the code copes with, to how the outside thing is arranged or when it was observed, such as an upstream project's layout? What stays is that behavior, the versions that have it, a link to its report, and why it cannot be fixed where it arises; the rest goes to the commit message. Dating the observation does not answer the concern.
+3. **Perishable** — a reason given for the code that goes past the outside fact the code depends on, to what lies behind that fact or when it was observed, such as the directory layout of an upstream repository? What stays is that fact, the versions it holds for, a link to its report, and why it cannot be fixed where it arises; the rest goes to the commit message. Dating the observation does not answer the concern.
 
 Typically none of the three: a precondition the types do not encode, an invariant a caller or a sibling module owns, the reason a construct that looks redundant must stay, why a fixture's parameters are what they are.
 
