@@ -98,7 +98,7 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
   - off-subject or perishable → `delete`;
   - restated → `deduplicate`, what the reader already has being the statement that stays.
 
-  A finding that the code is wrong does not take this branch. Nor does one that a behavior lacks a test, except where nothing but a passage deleted here calls for the test: then none is added.
+  A finding that the text and the code disagree takes this branch only where the text is what is wrong. A finding that a behavior lacks a test does not take it, except where nothing but a passage deleted here calls for the test: then none is added.
 
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 
