@@ -1,6 +1,6 @@
 # Textual / paired-artifact drift sweep
 
-Renames, removals, and module-structure changes have to be threaded through every textual surface that names them. Going through only the primary identifier (the function definition, the type, the moved file) is not enough — secondary surfaces keep referring to the old shape and silently rot.
+Renames, removals, and module-structure changes have to be threaded through every textual surface that names them. Going through only the primary identifier (the function definition, the type, the moved file) is not enough — secondary surfaces keep referring to the old shape and silently rot. A passage that `documentation-surface`'s questions report takes the edit `finding-triage` selects, whatever this item says to do with it.
 
 **Same-crate sweep.** For each rename / removal in the diff:
 

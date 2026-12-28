@@ -15,7 +15,7 @@ When the diff changes behavior — a function delegating to a third-party librar
 1. **Locate claim surfaces.** Include the changed function's own docstring; comments inside the function body; sibling code's comments that name the function; README / docs / ADRs describing the function or its public-facing behavior. Surfaces are in scope even when the diff does not touch them.
 2. **Extract falsifiable claims** from each surface — return-value claims, invariant claims, scope claims, exemption claims, normalization claims, complexity claims. Skip purely descriptive prose; focus on claims a reader might depend on.
 3. **Verify each claim against current behavior.** Authority order: **execution > current code > tests > docstring > commit message / PR description**. Run an execution probe — construct a minimal call against the working tree and observe the output — when the local code does not by itself prove or disprove the claim. The probe is mandatory when behavior is library-owned; reading the delegating call alone is insufficient.
-4. **Fix stale prose** to match new behavior. If prose represents an intentional spec the new code violates, flag the code as a bug instead (requires user confirmation before treating doc-vs-code mismatch as code drift rather than doc drift).
+4. **Fix stale prose.** If prose represents an intentional spec the new code violates, flag the code as a bug instead (requires user confirmation before treating doc-vs-code mismatch as code drift rather than doc drift). Otherwise ask `documentation-surface`'s questions of it: what they report takes the edit `finding-triage` selects, and only the rest is rewritten to match new behavior.
 
 Whether a statement needs a qualification the diff's new text introduced is `paired-artifact-drift`'s concern (its **Qualification completeness** sweep); this procedure owns the claim-vs-behavior axis.
 
@@ -25,7 +25,7 @@ For a shift in a symbol's side effects or result identity (a memoization toggle 
 
 1. **Identify the widened outcome set** and the entry point(s) from which the new member became reachable.
 2. **Locate every closed-enumeration doc** — enumerated error-variant lists, "returns one of {…}", documented status-code tables, handled-event lists — on the affected entry points **and on any sibling whose body can actually reach the new member** (a propagation or construction path that yields it — not every sibling that merely returns the same type). The enumerating doc is in scope even when the diff does not touch its function.
-3. **Confirm each new member is either listed or deliberately omitted.** A deliberate omission carries a reason in the doc or the change's intent (the outcome is documented as internal / unreachable-in-practice). An unlisted member with no such reason is stale — add it to the enumeration.
+3. **Confirm each new member is either listed or deliberately omitted.** A deliberate omission carries a reason in the doc or the change's intent (the outcome is documented as internal / unreachable-in-practice). An unlisted member with no such reason makes the enumeration stale — fix it as step 4 above fixes stale prose.
 
 For widenings of a symbol's returns, consumer code affected by the widening — match arms, guards — is `impact-verification`'s concern; this section owns the documentation surface.
 

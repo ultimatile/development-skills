@@ -36,6 +36,7 @@ Listed in canonical reading order. Reference items by slug (e.g., `behavior-cove
 - [escape-hatch-necessity](items/escape-hatch-necessity.md) — contextual
 - [paired-artifact-drift](items/paired-artifact-drift.md) — mechanical
 - [docstring-drift](items/docstring-drift.md) — contextual
+- [documentation-surface](items/documentation-surface.md) — mechanical
 - [discovery-surfacing](items/discovery-surfacing.md) — contextual
 - [ported-code-attribution](items/ported-code-attribution.md) — mechanical (+ contextual half)
 - [signature-change-regression](items/signature-change-regression.md) — mechanical
