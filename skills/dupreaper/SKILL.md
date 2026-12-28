@@ -19,7 +19,7 @@ Do not edit the audited code.
 
 Read the repository's record:
 
-- `~/.claude/dupreaper/<host>/<path>.md`, from the host and the path in the URL of its `origin` remote, without a trailing `.git`, when that remote is on a hosting service (`github.com/owner/name.md`, for example);
+- `~/.claude/dupreaper/<host>/<path>.md`, from the host and the path in the URL of its `origin` remote, without a trailing `.git`, when that URL names a host (`github.com/owner/name.md`, for example);
 - `~/.claude/dupreaper/<git-dir>.md` otherwise, where `<git-dir>` is what `git rev-parse --path-format=absolute --git-common-dir` prints, with each `/` in it replaced by `-`.
 
 It holds the entries the user declined in earlier runs.

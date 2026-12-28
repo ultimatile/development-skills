@@ -16,7 +16,7 @@ A text clone detector may suggest candidates.
 A pair it reports is not an entry by itself, and a job it does not pair can still have copies.
 
 Copies in untracked files, generated files and vendored code do not count.
-Leave out a group when its copies would change for different reasons, or when what repeats is each test's own inputs or expected values.
+Leave out a group when what repeats is each test's own inputs or expected values.
 Leave out of its group a copy that exists to check another independently, and keep the group's other copies.
 
 ## Compare the copies
@@ -40,7 +40,7 @@ The file that `git rev-parse --git-path shallow` names lists them.
 An entry is one of these, so one group can give several:
 
 - one unexplained difference, put as a question to the owner, since the difference alone does not say which copy is right;
-- one extraction, when one commit changed several of the group's copies for one reason, or when the group has three or more copies.
+- one extraction, when one commit changed several of the group's copies for one reason, or when the group has three or more copies. Neither makes an entry when the differences and the history show that the copies change for different reasons.
 
 Return at most 10 entries, in this order:
 
