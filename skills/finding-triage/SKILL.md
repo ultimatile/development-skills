@@ -88,10 +88,11 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 - **fix-in-place** — a local edit to the target text; the edit the finding asks for is the usual one.
 - **generalize** — restate the coverage intensionally: replace an enumeration with its defining predicate, or correct a stated predicate so it covers the domain.
 - **delete** — remove the claim that generates the disputed surface, together with the references to it.
-- **deduplicate** — collapse divergent copies into one statement plus references.
+- **deduplicate** — collapse copies into one statement plus references.
 
 **Selection — which edit.** Dispatch on the finding's class; take the first branch that fits. Where an edit fits more than one of the kinds above, the kind the branch names is the one recorded:
 
+- **Unneeded documentation** — `quality-list`'s `documentation-surface` item, its questions asked of the disputed passage whether or not the diff touches it, reports the passage, whatever the finding disputes. Off-subject and perishable content is not load-bearing → `delete`. Restated content is, and what the reader already has is the statement that stays → `deduplicate`. The item's concern is the reason recorded for either. A finding that asks for a test of restated behavior is judged against the statement that stays instead.
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 - **Coverage-gap claim**, `unbounded` → never add the case, at any severity. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
 - **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
