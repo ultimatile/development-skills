@@ -94,7 +94,7 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 - **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. The item's concern is recorded as the reason the content is or is not load-bearing, and what stays carries any correction the finding calls for. Take the first that fits:
 
-  - off-subject, and describing a behavior that nothing else documents, where the passage predates the change or the change makes the behavior → `fix-in-place`: move it to the surface it is about;
+  - off-subject, about a behavior of a feature that still exists, which nothing else documents, where the passage predates the change or the change makes the behavior → `fix-in-place`: move it to the surface it is about;
   - off-subject or perishable → `delete`;
   - restated → `deduplicate`, what the reader already has being the statement that stays.
 
