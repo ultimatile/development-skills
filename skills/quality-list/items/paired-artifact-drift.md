@@ -1,6 +1,6 @@
 # Textual / paired-artifact drift sweep
 
-Renames, removals, and module-structure changes have to be threaded through every textual surface that names them. Going through only the primary identifier (the function definition, the type, the moved file) is not enough — secondary surfaces keep referring to the old shape and silently rot. A passage found stale here is refreshed or qualified only where `documentation-surface`'s questions report nothing in it; what they report takes the edit `finding-triage` selects.
+Renames, removals, and module-structure changes have to be threaded through every textual surface that names them. Going through only the primary identifier (the function definition, the type, the moved file) is not enough — secondary surfaces keep referring to the old shape and silently rot. A passage that `documentation-surface`'s questions report takes the edit `finding-triage` selects, whatever a sweep below says to do with it.
 
 **Same-crate sweep.** For each rename / removal in the diff:
 
@@ -66,7 +66,7 @@ Mechanical detection of misplaced content in a new / modified per-unit comment:
 - Tuning / rewrite-history phrases: "after the PR #N rewrite", "we used to ...", "previously this ...".
 - **Deletion-site tombstones** — comments whose subject is the *absence* of code at this site rather than the behavior of the code at this site: "X is handled at parse time in ...", "X is enforced in ...", "X moved to ...", "X is no longer required because ...", "reaching this point means X" (explaining what a removed guard would have done). The diff and commit message own that rationale; an in-source pointer rots independently. **Delete the comment.**
 
-Each such phrase is a candidate ⚠ — flag it and either trim the comment to present-tense behavior or move the content to the appropriate surface (commit message, PR body, umbrella issue, changelog). A claim that justifies *the current code choice in a way the reader cannot re-derive from the code alone* may stay where `documentation-surface` does not report it; everything else moves.
+Each such phrase is a candidate ⚠ — flag it and either trim the comment to present-tense behavior or move the content to the appropriate surface (commit message, PR body, umbrella issue, changelog). A claim that justifies *the current code choice in a way the reader cannot re-derive from the code alone* may stay; everything else moves.
 
 **Hyperlink completeness on source surfaces.** In source-file comments, reference GitHub issues / PRs with the **full URL**, not bare `#N`. Source viewers don't auto-link `#N` (only PR / issue / commit-message renderers do).
 

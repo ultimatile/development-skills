@@ -48,7 +48,7 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 ## Reading a finding's response
 
-A step that decides how a finding is handled — by acting on its response, weighing it, carrying it forward or routing on it — and reads a response that **Response selection (valid findings)** gave before the run has acted on it, before its edit is made or before `research` is entered for an `opens-a-question`, reads Response selection's output on its inputs as they stand: the finding, the target text and the evidence. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
+A step that decides how a finding is handled — by acting on its response, weighing it, carrying it forward or routing on it — and reads a response that **Response selection (valid findings)** gave before the run has acted on it, before its edit is made or before `research` is entered for an `opens-a-question`, reads Response selection's output on its inputs as they stand. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
 
 Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
 
@@ -72,7 +72,7 @@ Taking a finding as its triage directs follows it through every re-triage that w
 
 A valid finding whose resolution is non-local takes `opens-a-question`, and any other takes the local edit the rules below select — per-finding and stateless, like every value above.
 
-**Inputs**: the finding; the target text; the evidence the run has already produced (test results, executed probes); and the predicate below.
+**Inputs**: the finding; the target text, with the change, the code and the other documentation it concerns; the evidence the run has already produced (test results, executed probes); and the predicate below.
 
 **Predicate**:
 
@@ -92,7 +92,7 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 **Selection — which edit.** Dispatch on the finding's class; take the first branch that fits. Where an edit fits more than one of the kinds above, the kind the branch names is the one recorded:
 
-- **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. Off-subject and perishable content is not load-bearing → `delete`. Restated content is, and what the reader already has is the statement that stays → `deduplicate`. What stays carries any correction the finding calls for. The item's concern is the reason recorded for either. A finding that the code is wrong, or that restated behavior lacks a test, does not take this branch.
+- **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. Off-subject and perishable content is not load-bearing → `delete`; off-subject content that is true, predates the change and is stated nowhere else moves to the surface it is about. Restated content is, and what the reader already has is the statement that stays → `deduplicate`. What stays carries any correction the finding calls for. The item's concern is the reason recorded for either. A finding that the code is wrong, or that restated behavior lacks a test, does not take this branch.
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 - **Coverage-gap claim**, `unbounded` → never add the case, at any severity. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
 - **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
