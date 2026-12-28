@@ -1,6 +1,6 @@
 # One pass of dupreaper
 
-You are given a repository, the part of it this pass covers, a record of entries the user declined or postponed earlier, and whether the history is cut.
+You are given a repository, the part of it this pass covers, a record of entries the user declined earlier, and whether the history is cut.
 Find the groups of copies in your part, compare the copies in each group, and return entries.
 Change nothing in the repository.
 
@@ -53,14 +53,11 @@ For each entry, give:
 - a one-line title;
 - every copy as `file:line`, with the function or test case it is in;
 - the commits that show it;
-- for a difference: the difference, its effect and how you showed it, and the question;
+- for a difference: the difference, the fix that reached only some of the copies or that you found none, its effect and how you showed it, and the question;
 - for an extraction: the shared form, where it would live, and the differences it has to keep.
 
 After the entries, give what you left out, one line each with the reason: every group that gave no entry, and every entry past the limit of 10.
 Then give what you covered and what you did not reach.
 
 Leave what the record holds out of both the entries and those lines.
-An answer in the record covers only the difference or the extraction it is about, and only between the copies it names: anything else in the same group is still an entry.
-
-Instead, give each postponed entry of the record that has a copy in your part and still holds, one line each, with where its copies are now.
-These do not count toward the limit.
+A declined entry covers only the difference or the extraction it is about, and only between the copies it names, wherever they are now: anything else in the same group is still an entry.

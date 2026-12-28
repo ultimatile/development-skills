@@ -22,7 +22,7 @@ Read the repository's record:
 - `~/.claude/dupreaper/<host>/<path>.md`, from the host and the path in the URL of its `origin` remote, without a trailing `.git`, when that remote is on a hosting service (`github.com/owner/name.md`, for example);
 - `~/.claude/dupreaper/<git-dir>.md` otherwise, where `<git-dir>` is what `git rev-parse --path-format=absolute --git-common-dir` prints, with each `/` in it replaced by `-`.
 
-It holds the entries the user declined or postponed in earlier runs.
+It holds the entries the user declined in earlier runs.
 When the file does not exist, there are none.
 
 Run `git rev-parse --is-shallow-repository`.
@@ -52,7 +52,6 @@ Report the entries in two parts:
 
 After them, report:
 
-- the postponed entries the passes return, one line each;
 - what the passes left out, with the reasons;
 - what the passes covered, and what they did not reach;
 - that the history is cut, when it is;
@@ -60,22 +59,19 @@ After them, report:
 
 ## Step 5 — Record the answers
 
-Ask the user which entries to take up, decline, or postpone.
+Ask the user which entries to take up and which to decline.
 An answer that a difference is intended declines its entry.
 
-Write each declined or postponed entry to the record, creating the file and its directory when they do not exist:
+Write each declined entry to the record, creating the file and its directory when they do not exist:
 
 ```markdown
 ## <title>
 
-- answer: <declined or postponed>, <date>
+- declined: <date>
 - reason: <the user's reason, when one was given>
 - copies: <each copy's path, with the function or test case it is in>
 - about: <the difference, or the extraction>
 ```
-
-A new answer about a recorded entry replaces what the record holds for it, and taking the entry up removes it.
-Do not record an entry the user did not answer about.
 
 The audit ends here.
 The work on an entry taken up comes after it, in a pull request of that entry's own.
