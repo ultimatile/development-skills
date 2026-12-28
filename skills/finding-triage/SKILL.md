@@ -95,10 +95,10 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 - **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. The item's concern is recorded as the reason the content is or is not load-bearing, and what stays carries any correction the finding calls for. Take the first that fits:
 
   - off-subject, and describing a behavior that nothing else documents, where the passage predates the change or the change makes the behavior → `fix-in-place`: move it to the surface it is about;
-  - off-subject or perishable → `delete`, which also answers a finding that the passage's behavior lacks a test: no test is added;
+  - off-subject or perishable → `delete`;
   - restated → `deduplicate`, what the reader already has being the statement that stays.
 
-  A finding that the code is wrong does not take this branch, nor does one that a behavior lacks a test where the passage about it is moved or restated.
+  A finding that the code is wrong does not take this branch. Nor does one that a behavior lacks a test, except where nothing but a passage deleted here calls for the test: then none is added.
 
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 
