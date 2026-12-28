@@ -1,6 +1,6 @@
 ---
 name: dupreaper
-description: Audit a codebase for copies of the same code that have diverged, such as a fix that reached one copy and not another, and return a ranked list of suspected missed fixes and extractions for the user to choose from. Optional scope argument (file path, directory, or module); without arguments, audits the whole tree.
+description: Audit a codebase for duplicated code, comparing the places that do the same job, and return a ranked list for the user to choose from — suspected missed fixes, where a fix reached one copy and not another, and extractions. Optional scope argument (file path, directory, or module); without arguments, audits the whole tree.
 ---
 
 # dupreaper
@@ -14,8 +14,6 @@ Do not edit the audited code.
 
 - **With argument**: audit only the specified file, directory, or module.
 - **Without argument**: audit the whole tree.
-
-Leave out generated files and vendored code.
 
 ## Step 2 — Read the record
 
@@ -34,7 +32,7 @@ When the scope holds only one of the two, dispatch that one.
 Tell each to read `${CLAUDE_SKILL_DIR}/pass.md` and carry it out, and give it:
 
 - the repository's path;
-- its part: the files or directories it covers;
+- its part: the test code or the rest, and the files or directories that hold it;
 - the record's text;
 - whether the history is cut.
 
@@ -45,13 +43,13 @@ For each entry, search the repository's open issues, and name the issue beside t
 
 Report the entries in two parts:
 
-1. **Suspected missed fixes**: the entries about a difference, each as the question to the owner.
+1. **Suspected missed fixes**: the entries about a difference, each ending in its question to the owner.
 2. **Extractions**.
 
 After them, report:
 
 - the record's postponed entries that have a copy in scope, one line each;
-- the groups the passes left out, with the reasons;
+- what the passes left out, with the reasons;
 - what the passes covered, and what they did not reach;
 - that the history is cut, when it is;
 - that the list is not complete, and that copies written inline in a line or two are the likeliest to be missing.
