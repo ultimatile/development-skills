@@ -17,7 +17,11 @@ Do not edit the audited code.
 
 ## Step 2 — Read the record
 
-Read `~/.claude/dupreaper/<repository>.md`, where `<repository>` is the `owner/name` of the `origin` remote, or the name of the repository's top directory when it has no such remote.
+Read the repository's record:
+
+- `~/.claude/dupreaper/<owner>/<name>.md`, when its `origin` remote is on a hosting service such as GitHub;
+- `~/.claude/dupreaper/<path>.md` otherwise, where `<path>` is what `git rev-parse --path-format=absolute --git-common-dir` prints, with each `/` in it replaced by `-`.
+
 It holds the entries the user declined or postponed in earlier runs.
 When the file does not exist, there are none.
 
@@ -48,7 +52,7 @@ Report the entries in two parts:
 
 After them, report:
 
-- the record's postponed entries that have a copy in scope, one line each;
+- the record's postponed entries that have a copy in scope, one line each. Read their copies first: when what an entry is about no longer holds, say so and remove it from the record;
 - what the passes left out, with the reasons;
 - what the passes covered, and what they did not reach;
 - that the history is cut, when it is;
