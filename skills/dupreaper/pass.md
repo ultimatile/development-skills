@@ -15,7 +15,7 @@ Copies are places that do the same job, whether or not their text is alike: name
 A text clone detector may suggest candidates.
 A pair it reports is not an entry by itself, and a job it does not pair can still have copies.
 
-Copies in generated files and vendored code do not count.
+Copies in untracked files, generated files and vendored code do not count.
 Leave out a group when its copies would change for different reasons, or when what repeats is each test's own inputs or expected values.
 Leave out of its group a copy that exists to check another independently, and keep the group's other copies.
 
@@ -60,4 +60,7 @@ After the entries, give what you left out, one line each with the reason: every 
 Then give what you covered and what you did not reach.
 
 Leave what the record holds out of both the entries and those lines.
-The record holds single differences and single extractions, so another difference in a recorded group, or its extraction, is still an entry.
+An answer in the record covers only the difference or the extraction it is about, and only between the copies it names: anything else in the same group is still an entry.
+
+Instead, give each postponed entry of the record that has a copy in your part and still holds, one line each, with where its copies are now.
+These do not count toward the limit.

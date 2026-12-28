@@ -1,6 +1,6 @@
 ---
 name: dupreaper
-description: Audit a codebase for duplicated code, comparing the places that do the same job, and return a ranked list for the user to choose from — suspected missed fixes, where a fix reached one copy and not another, and extractions. Optional scope argument (file path, directory, or module); without arguments, audits the whole tree.
+description: Audit a codebase for duplicated code, comparing the places that do the same job, and return a ranked list for the user to choose from — suspected missed fixes, where a fix reached one copy and not another, and extractions. Optional scope argument (file path, directory, or module); without arguments, audits every tracked file of the repository.
 ---
 
 # dupreaper
@@ -13,14 +13,14 @@ Do not edit the audited code.
 ## Step 1 — Determine scope
 
 - **With argument**: audit only the specified file, directory, or module.
-- **Without argument**: audit the whole tree.
+- **Without argument**: audit every tracked file of the repository.
 
 ## Step 2 — Read the record
 
 Read the repository's record:
 
-- `~/.claude/dupreaper/<owner>/<name>.md`, when its `origin` remote is on a hosting service such as GitHub;
-- `~/.claude/dupreaper/<path>.md` otherwise, where `<path>` is what `git rev-parse --path-format=absolute --git-common-dir` prints, with each `/` in it replaced by `-`.
+- `~/.claude/dupreaper/<host>/<path>.md`, from the host and the path in the URL of its `origin` remote, without a trailing `.git`, when that remote is on a hosting service (`github.com/owner/name.md`, for example);
+- `~/.claude/dupreaper/<git-dir>.md` otherwise, where `<git-dir>` is what `git rev-parse --path-format=absolute --git-common-dir` prints, with each `/` in it replaced by `-`.
 
 It holds the entries the user declined or postponed in earlier runs.
 When the file does not exist, there are none.
@@ -52,7 +52,7 @@ Report the entries in two parts:
 
 After them, report:
 
-- the record's postponed entries that have a copy in scope, one line each. Read their copies first: when what an entry is about no longer holds, say so and remove it from the record;
+- the postponed entries the passes return, one line each;
 - what the passes left out, with the reasons;
 - what the passes covered, and what they did not reach;
 - that the history is cut, when it is;
