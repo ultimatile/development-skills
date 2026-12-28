@@ -21,7 +21,7 @@ claude plugin marketplace add ultimatile/development-skills
 claude plugin install gate-lock@development-skills
 ```
 
-The status line shows `gate-lock` once the mod is loaded, and the running gate while there is one.
+The status line names the running gate while there is one.
 
 ## Commands
 
