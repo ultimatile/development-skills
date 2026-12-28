@@ -92,10 +92,20 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 **Selection — which edit.** Dispatch on the finding's class; take the first branch that fits. Where an edit fits more than one of the kinds above, the kind the branch names is the one recorded:
 
-- **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. Off-subject and perishable content is not load-bearing → `delete`; off-subject content that is true, predates the change and is stated nowhere else moves to the surface it is about. Restated content is, and what the reader already has is the statement that stays → `deduplicate`. What stays carries any correction the finding calls for. The item's concern is the reason recorded for either. A finding that the code is wrong, or that restated behavior lacks a test, does not take this branch.
+- **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. The item's concern is recorded as the reason the content is or is not load-bearing, and what stays carries any correction the finding calls for. Take the first that fits:
+
+  - off-subject, and describing a behavior that nothing else documents, where the passage predates the change or the change makes the behavior → `fix-in-place`: move it to the surface it is about;
+  - off-subject or perishable → `delete`, which also answers a finding that the passage's behavior lacks a test: no test is added;
+  - restated → `deduplicate`, what the reader already has being the statement that stays.
+
+  A finding that the code is wrong does not take this branch, nor does one that a behavior lacks a test where the passage about it is moved or restated.
+
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
+
 - **Coverage-gap claim**, `unbounded` → never add the case, at any severity. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
+
 - **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
+
 - **Otherwise** (a statement misdescribes the behavior it annotates, a wrong action, a typo) → `fix-in-place`: correct it, when load-bearing is true; `delete` when it is false.
 
 The selected edit is applied in the current run, subject to the question the local edits put to the user for an out-of-scope edit; a re-triage that gives the finding a response other than a local edit, or another validity, exits instead. Declining the fix is such an exit; this section does not settle which response a declined finding takes, and the entries under **Response** above govern that question.
