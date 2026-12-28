@@ -23,17 +23,19 @@ Leave out of its group a copy that exists to check another independently, and ke
 
 For each group, list the differences that make its copies behave differently: conditions, bounds, tolerances, error handling, order.
 A difference counts even when the inputs a copy is given today never reach it.
-Sort each into one of three kinds:
+
+Then read the history of the group's copies (`git log -L`, `git log -S`) for the commits that changed several of them, for a fix that reached one copy and not the other, and for the reason of each difference.
+When the history is cut, each commit at a cut appears to add everything that already existed, so do not use those commits as evidence.
+The file that `git rev-parse --git-path shallow` names lists them.
+
+Sort each difference into one of three kinds:
 
 - **required**: the copies work on different types or methods, and the difference follows from that;
 - **intended**: a comment or a commit says why the copies should differ;
 - **unexplained**: neither of these.
 
-For an unexplained difference, search the history (`git log -L`, `git log -S`) for a fix that reached one copy and not the other, and show the effect of the difference by a run or a small reproduction outside the repository.
+Show the effect of each unexplained difference by a run or a small reproduction outside the repository.
 Where you could not show the effect, say so.
-
-When the history is cut, each commit at a cut appears to add everything that already existed, so do not use those commits as evidence.
-The file that `git rev-parse --git-path shallow` names lists them.
 
 ## Return
 
