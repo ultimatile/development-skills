@@ -51,9 +51,10 @@ const session = (
 
     return { value: clock.now }
   })
-  const status: (string | undefined)[] = []
+  // Holds null for a cleared line, which `at(-1)` tells from one never set.
+  const status: (string | null)[] = []
   on('ui.status', (_, e) => {
-    status.push(e.text)
+    status.push(e.text ?? null)
 
     return { value: undefined }
   })
@@ -205,7 +206,7 @@ describe('a gate is released', () => {
     const s = session($, on)
     await s.start(codex, 'c1')
     await s.stop('task-c1')
-    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(s.status.at(-1)).toBeNull()
     expect(await s.command()).toMatch(/released by TaskStop$/)
     expect(await s.start(audit, 'c2')).toBe('started')
   })
@@ -229,7 +230,7 @@ describe('a gate is released', () => {
     test(`when it ${name}`, async ($, on) => {
       const s = session($, on, (tool, id) => (id === 'c1' ? answer() : goesOn(tool, id)))
       await s.start(codex, 'c1').catch(() => undefined)
-      expect(s.status.at(-1)).toBe('gate-lock')
+      expect(s.status.at(-1)).toBeNull()
       expect(await s.command()).toMatch(/released by the end of its call$/)
       expect(await s.start(audit, 'c2')).toBe('started')
     })
@@ -250,7 +251,7 @@ describe('a gate is released', () => {
       for (const other of others) await s.endTurn(other)
       expect(await s.start(audit, 'c2', owner)).toMatch(/still running/)
       await s.endTurn(owner)
-      expect(s.status.at(-1)).toBe('gate-lock')
+      expect(s.status.at(-1)).toBeNull()
       expect(await s.command()).toMatch(
         `codex-review (${owner ?? 'main conversation'}): released by the end of its agent`,
       )
@@ -376,14 +377,14 @@ describe('/gate-lock', () => {
     const s = await withAuditRunning($, on)
     s.clock.now += 31 * MINUTE
     expect(await s.command()).toMatch(/^Running:\nnone\n/)
-    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(s.status.at(-1)).toBeNull()
   })
 
   test('releases every gate on clear', async ($, on) => {
     const s = await withAuditRunning($, on)
     await s.start(codex, 'c2', 'helper')
     expect(await s.command(' clear ')).toBe('Released: 2')
-    expect(s.status.at(-1)).toBe('gate-lock')
+    expect(s.status.at(-1)).toBeNull()
     expect(await s.command()).toMatch(/released by \/gate-lock clear$/)
     expect(await s.start(codex, 'c3')).toBe('started')
     expect(await s.start(audit, 'c4', 'helper')).toBe('started')
@@ -405,7 +406,7 @@ describe('/gate-lock', () => {
     })
     const launch = s.start(audit, 'c1')
     await isWaiting
-    expect(s.status.at(-1)).toBe('gate-lock: done-check running')
+    expect(s.status.at(-1)).toBe('done-check running')
     expect(await s.command('clear')).toBe('Released: 1')
     finish()
     expect(await launch).toBe('started')
@@ -421,7 +422,7 @@ describe('/gate-lock', () => {
   })
 })
 
-test('a session starts with the command and the status line', async ($, on) => {
+test('a session starts with the command and no status line', async ($, on) => {
   const s = session($, on)
   const commands: unknown[] = []
   on('command.register', (_, e) => {
@@ -432,19 +433,19 @@ test('a session starts with the command and the status line', async ($, on) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   expect(commands).toEqual([['gate-lock', '[clear]', true]])
-  expect(s.status).toEqual(['gate-lock'])
+  expect(s.status).toEqual([null])
 })
 
-test('the status line names each running gate once, then only the mod', async ($, on) => {
+test('the status line names each running gate once, then is cleared', async ($, on) => {
   const s = await withAuditRunning($, on)
   await s.start(rulesAudit, 'c2')
-  expect(s.status.at(-1)).toBe('gate-lock: done-check running')
+  expect(s.status.at(-1)).toBe('done-check running')
   await s.start(codex, 'c3', 'helper')
-  expect(s.status.at(-1)).toBe('gate-lock: done-check, codex-review running')
+  expect(s.status.at(-1)).toBe('done-check, codex-review running')
   expect(await s.command()).toMatch(/\ncodex-review \(helper\): running for 0 s\n/)
   await s.append(notification(byCall('c2')) + notification(byCall('c3')))
   await s.append(notification(byCall('c1')))
-  expect(s.status.at(-1)).toBe('gate-lock')
+  expect(s.status.at(-1)).toBeNull()
 })
 
 describe('gateOf', () => {

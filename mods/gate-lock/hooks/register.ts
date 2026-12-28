@@ -32,10 +32,11 @@ export const register: Register = on => {
     history.splice(0, history.length - HISTORY_LENGTH)
   }
 
+  // Without the mod's name, which Claude Code puts in front of the text.
   const statusLine = () => {
     const running = new Set([...locks.values()].map(lock => lock.gate))
 
-    return running.size ? `gate-lock: ${[...running].join(', ')} running` : 'gate-lock'
+    return running.size ? `${[...running].join(', ')} running` : undefined
   }
 
   // Asks `$` for nothing, so that no failed call can leave an ended gate locked.
