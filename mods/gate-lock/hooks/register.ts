@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { backgroundTaskOf, endedIdsIn, gateOf, isRecord, text, type Gate } from './gates'
+import { backgroundTaskOf, endedIdsIn, type Gate, gateOf, isRecord, text } from './gates'
 
 type Lock = {
   gate: Gate
@@ -102,9 +102,7 @@ export const register: Register = on => {
     // one message the second finds the first one's lock.
     releaseLapsed(now)
     const owner = e.agentId ?? MAIN
-    const other = [...locks.values()].find(
-      lock => lock.owner === owner && lock.gate !== gate,
-    )
+    const other = [...locks.values()].find(lock => lock.owner === owner && lock.gate !== gate)
     if (other) {
       record(`${nameOf({ gate, owner })}: refused while ${other.gate} was running`)
 
@@ -146,8 +144,7 @@ export const register: Register = on => {
   // task by its id, whichever way the call named it.
   on('tool.call', { tool: 'TaskStop' }, async ($, e, next) => {
     const ran = await next(e)
-    const stopped =
-      ran.isError !== true && isRecord(ran.result) ? ran.result.task_id : undefined
+    const stopped = ran.isError !== true && isRecord(ran.result) ? ran.result.task_id : undefined
     if (stopped !== undefined) {
       release((_, lock) => lock.taskId === stopped, 'TaskStop')
       $.ui.status(statusLine())
@@ -183,8 +180,7 @@ export const register: Register = on => {
     )
     if (ended.size) {
       release(
-        (id, lock) =>
-          ended.has(id) || (lock.taskId !== undefined && ended.has(lock.taskId)),
+        (id, lock) => ended.has(id) || (lock.taskId !== undefined && ended.has(lock.taskId)),
         'a notification',
       )
       $.ui.status(statusLine())

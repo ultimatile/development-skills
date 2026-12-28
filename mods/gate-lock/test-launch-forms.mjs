@@ -5,7 +5,7 @@
 // Run with: node mods/gate-lock/test-launch-forms.mjs
 // Needs a Node.js that runs TypeScript by itself (22.18, 23.6, or later).
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { gateOf } from './hooks/gates.ts'
 
 const skill = name =>
@@ -101,7 +101,10 @@ const misses = cases.flatMap(([where, least, launches, gate]) => {
     })
 
   return launches.length < least
-    ? [`${where}: found ${launches.length} of ${least} launches; has the wording changed?`, ...misread]
+    ? [
+        `${where}: found ${launches.length} of ${least} launches; has the wording changed?`,
+        ...misread,
+      ]
     : misread
 })
 

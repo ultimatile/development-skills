@@ -5,8 +5,7 @@ export type Gate = 'done-check' | 'code-review' | 'codex-review'
 // that text they cover the variations seen in use, and no others on purpose.
 
 // How the prompts of done-check's auditors begin.
-const AUDITOR =
-  /^\s*You are auditing a diff under the `(?:quality-list|authoritative-text-rules)`/
+const AUDITOR = /^\s*You are auditing a diff under the `(?:quality-list|authoritative-text-rules)`/
 
 // How the prompt of code-review-gate's Subagent lane begins.
 const REVIEWER =
@@ -15,8 +14,7 @@ const REVIEWER =
 // The path separator keeps a search for the script's name from matching.
 const RUN_CODEX = /\/run-codex\.sh["']?\s+(review|prompt)\b([^\n;|&]*)/
 
-const HEADLESS_CODE_REVIEW =
-  /\bclaude\b[^\n;|&]*\s(?:-p|--print)\b[^\n;|&]*\/code-review\b/
+const HEADLESS_CODE_REVIEW = /\bclaude\b[^\n;|&]*\s(?:-p|--print)\b[^\n;|&]*\/code-review\b/
 
 export const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
@@ -32,8 +30,7 @@ export const gateOf = (call: Record<string, unknown>): Gate | undefined => {
     return REVIEWER.test(prompt) ? 'code-review' : undefined
   }
 
-  if (call.tool === 'Skill')
-    return call.skill === 'code-review' ? 'code-review' : undefined
+  if (call.tool === 'Skill') return call.skill === 'code-review' ? 'code-review' : undefined
 
   if (call.tool === 'Bash') {
     // A command may continue over several lines.

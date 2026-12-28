@@ -18,6 +18,15 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+  # Biome lints and formats the TypeScript and JavaScript; biome.json holds its
+  # style. Without the flag, a finding at warning level, such as an unused
+  # import, would let the commit through.
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-check
+        additional_dependencies: ["@biomejs/biome@2.6.12"]
+        args: [--error-on-warnings]
   # The gate-lock mod recognizes a gate by the text the skills launch it with.
   # This fails when an edit to a skill, or to the mod, breaks the match.
   - repo: local

@@ -1,5 +1,5 @@
-import { describe, expect, test, type Engine } from 'claude-code/testing'
 import type { On, SessionAppendInput, ToolCallArgs, ToolCallResult } from 'claude-code'
+import { describe, type Engine, expect, test } from 'claude-code/testing'
 import { backgroundTaskOf, endedIdsIn, gateOf } from './gates'
 
 const AUDITOR_LINE = 'You are auditing a diff under the `quality-list` quality rules.'
@@ -58,9 +58,7 @@ const session = (
     return { value: undefined }
   })
   let stopAnswer: ToolCallResult = { result: {} }
-  on('tool.call', (_, e) =>
-    e.tool === 'TaskStop' ? stopAnswer : answer(e.tool, e.tool_use_id),
-  )
+  on('tool.call', (_, e) => (e.tool === 'TaskStop' ? stopAnswer : answer(e.tool, e.tool_use_id)))
 
   const start = async (call: ToolCallArgs, id: string, agentId?: string) => {
     const ran = await $.tool.call({ ...call, tool_use_id: id, agentId })
@@ -242,7 +240,11 @@ describe('a gate is released', () => {
   ] as const)
     test(`at the end of ${agent}, when Claude Code stops it then`, async ($, on) => {
       const s = session($, on, (_, id) => ({
-        result: { stdout: '', backgroundTaskId: `task-${id}`, backgroundEndsWithFinalResponse: true },
+        result: {
+          stdout: '',
+          backgroundTaskId: `task-${id}`,
+          backgroundEndsWithFinalResponse: true,
+        },
       }))
       await s.start(codex, 'c1', owner)
       for (const other of others) await s.endTurn(other)
@@ -447,17 +449,61 @@ test('the status line names each running gate once, then only the mod', async ($
 
 describe('gateOf', () => {
   for (const [name, call, gate] of [
-    ['a Codex prompt with a schema', { tool: 'Bash', command: '/s/run-codex.sh prompt --schema s.json p.md' }, undefined],
-    ['a Codex prompt without one', { tool: 'Bash', command: 'timeout 9 /s/run-codex.sh prompt "$p" | tee out' }, 'codex-review'],
-    ['a Codex prompt with a schema on the next line', { tool: 'Bash', command: '/s/run-codex.sh prompt \\\n  --schema s.json p.md' }, undefined],
-    ['a Codex prompt whose file name holds the option', { tool: 'Bash', command: '/s/run-codex.sh prompt /tmp/review--schema.md' }, 'codex-review'],
-    ['a search for the script', { tool: 'Bash', command: "rg 'run-codex.sh review' skills" }, undefined],
-    ['a headless code review', { tool: 'Bash', command: 'claude -p --model opus "/code-review high main...HEAD"' }, 'code-review'],
-    ['a headless code review, spelled --print', { tool: 'Bash', command: 'claude --print "/code-review high main...HEAD"' }, 'code-review'],
-    ['another headless run', { tool: 'Bash', command: 'claude -p "summarize the diff"' }, undefined],
-    ['a review in the Subagent lane', { tool: 'Agent', prompt: `${REVIEWER_LINE}\nReport findings.` }, 'code-review'],
-    ['a prompt that quotes the Subagent lane', { tool: 'Agent', prompt: `Check this template:\n${REVIEWER_LINE}` }, undefined],
-    ['a prompt that quotes the auditor line', { tool: 'Agent', prompt: `Check this template:\n${AUDITOR_LINE}` }, undefined],
+    [
+      'a Codex prompt with a schema',
+      { tool: 'Bash', command: '/s/run-codex.sh prompt --schema s.json p.md' },
+      undefined,
+    ],
+    [
+      'a Codex prompt without one',
+      { tool: 'Bash', command: 'timeout 9 /s/run-codex.sh prompt "$p" | tee out' },
+      'codex-review',
+    ],
+    [
+      'a Codex prompt with a schema on the next line',
+      { tool: 'Bash', command: '/s/run-codex.sh prompt \\\n  --schema s.json p.md' },
+      undefined,
+    ],
+    [
+      'a Codex prompt whose file name holds the option',
+      { tool: 'Bash', command: '/s/run-codex.sh prompt /tmp/review--schema.md' },
+      'codex-review',
+    ],
+    [
+      'a search for the script',
+      { tool: 'Bash', command: "rg 'run-codex.sh review' skills" },
+      undefined,
+    ],
+    [
+      'a headless code review',
+      { tool: 'Bash', command: 'claude -p --model opus "/code-review high main...HEAD"' },
+      'code-review',
+    ],
+    [
+      'a headless code review, spelled --print',
+      { tool: 'Bash', command: 'claude --print "/code-review high main...HEAD"' },
+      'code-review',
+    ],
+    [
+      'another headless run',
+      { tool: 'Bash', command: 'claude -p "summarize the diff"' },
+      undefined,
+    ],
+    [
+      'a review in the Subagent lane',
+      { tool: 'Agent', prompt: `${REVIEWER_LINE}\nReport findings.` },
+      'code-review',
+    ],
+    [
+      'a prompt that quotes the Subagent lane',
+      { tool: 'Agent', prompt: `Check this template:\n${REVIEWER_LINE}` },
+      undefined,
+    ],
+    [
+      'a prompt that quotes the auditor line',
+      { tool: 'Agent', prompt: `Check this template:\n${AUDITOR_LINE}` },
+      undefined,
+    ],
     ['another skill', { tool: 'Skill', skill: 'codex-review' }, undefined],
     ['a call without its fields', { tool: 'Agent' }, undefined],
     ['another tool', { tool: 'Read', file_path: '/s/run-codex.sh review' }, undefined],
