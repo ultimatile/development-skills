@@ -8,8 +8,8 @@
 #   --no-pr  the run has no PR: record.pr is null, and head_sha is not read.
 #   --again  append even though the log already holds a record of the PR.
 #
-# Prints the appended line. Exits 0 when the record was appended, 2 on wrong usage, and with another
-# nonzero status otherwise.
+# Exits 0 after printing the appended line, 2 on wrong usage, and with another nonzero status when any
+# step fails.
 
 set -euo pipefail
 
@@ -75,7 +75,7 @@ jq -c --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '.record + {recorded_at: $now}'
 
 mkdir -p "$(dirname "$log")"
 trap 'chflags uchg "$log"; rm -f "$line"' EXIT
-[[ -e "$log" ]] || : >"$log"
+[[ -e "$log" ]] || : >>"$log"
 chflags nouchg,nouappnd "$log"
 # One write per record: bash's printf splits a long line, and concurrent appends would interleave.
 cat "$line" >>"$log"

@@ -97,19 +97,23 @@ new_home() {
 
 flags() { stat -f %Sf "$log"; }
 
+# prs: the PR numbers of the log's records, in order, each followed by a space.
+prs() { jq -c .pr "$log" | tr '\n' ' '; }
+
 # run <args...>: run append-record.sh; sets $code and fills $tmpdir/stdout and $tmpdir/stderr.
 run() {
   "$APPEND" "$@" >"$tmpdir/stdout" 2>"$tmpdir/stderr"
   code=$?
 }
 
-# expect_refused <name> <message> <args...>: the run exits nonzero, says <message>, and leaves a locked log as it was.
+# expect_refused <name> <message> <args...>: the run exits with neither 0 nor 2, says <message>, and leaves a locked
+# log as it was.
 expect_refused() {
   local name="$1" message="$2" before
   shift 2
   before="$(<"$log")"
   run "$@"
-  if [[ $code -ne 0 && "$(<"$tmpdir/stderr")" == *"$message"* && "$(<"$log")" == "$before" && "$(flags)" == uchg ]]; then
+  if [[ $code -ne 0 && $code -ne 2 && "$(<"$tmpdir/stderr")" == *"$message"* && "$(<"$log")" == "$before" && "$(flags)" == uchg ]]; then
     echo "ok   $name"
   else
     echo "FAIL $name: exit $code, flags [$(flags)], stderr [$(<"$tmpdir/stderr")]"
@@ -155,7 +159,7 @@ chflags nouchg "$log"
 chflags uappnd "$log"
 STUB_STATE=MERGED STUB_HEAD=aaa run "$D"
 expect "log under uappnd: exit 0" "$code" 0
-expect "log under uappnd: its lines stay" "$(jq -c .pr "$log" | tr '\n' ' ')" "1 7 "
+expect "log under uappnd: its lines stay" "$(prs)" "1 7 "
 expect "log under uappnd: only uchg is left" "$(flags)" uchg
 
 new_home "$old"
@@ -165,7 +169,7 @@ chflags uappnd "$HOME/target.jsonl"
 ln -s "$HOME/target.jsonl" "$log"
 STUB_STATE=MERGED STUB_HEAD=aaa run "$D"
 expect "log behind a symlink: exit 0" "$code" 0
-expect "log behind a symlink: the target holds both records" "$(jq -c .pr "$HOME/target.jsonl" | tr '\n' ' ')" "1 7 "
+expect "log behind a symlink: the target holds both records" "$(prs)" "1 7 "
 expect "log behind a symlink: the target is locked" "$(stat -f %Sf "$HOME/target.jsonl")" uchg
 
 new_home '{"repo":"o/r","pr":8}'$'\n''{"repo":"o/other","pr":7}'$'\n'
@@ -175,13 +179,13 @@ expect "records of another PR and of another repository's PR 7: exit 0" "$code" 
 new_home '{"repo":"o/r","pr":7}'$'\n'
 STUB_STATE=MERGED STUB_HEAD=aaa run --again "$D"
 expect "--again: exit 0" "$code" 0
-expect "--again: both records are there" "$(jq -c .pr "$log" | tr '\n' ' ')" "7 7 "
+expect "--again: both records are there" "$(prs)" "7 7 "
 
 new_home '{"repo":"o/r","pr":null}'$'\n'
 echo '{"head_sha":null,"record":{"repo":"o/r","pr":null}}' >"$D"
 run --no-pr "$D"
 expect "--no-pr, the repository's second run without a PR: exit 0" "$code" 0
-expect "--no-pr: both records are there" "$(jq -c .pr "$log" | tr '\n' ' ')" "null null "
+expect "--no-pr: both records are there" "$(prs)" "null null "
 
 echo "== refused"
 
@@ -301,7 +305,7 @@ expect "merged PR, head_sha of an earlier commit: the later one is listed" "$(ta
 echo "{\"head_sha\":\"$last\",\"record\":{\"repo\":\"ultimatile/development-skills\",\"pr\":386}}" >"$D"
 run "$D"
 expect "merged PR, head_sha of its head: exit 0" "$code" 0
-expect "merged PR, head_sha of its head: the record is in the log" "$(jq -c .pr "$log" | tr '\n' ' ')" "1 386 "
+expect "merged PR, head_sha of its head: the record is in the log" "$(prs)" "1 386 "
 
 [[ $fail -eq 0 ]] && echo "All checks passed."
 exit "$fail"

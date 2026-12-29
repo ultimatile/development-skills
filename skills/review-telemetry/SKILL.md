@@ -5,7 +5,7 @@ description: Keep a normalized per-run record of reviewer-gate performance (find
 
 # Review Telemetry
 
-Record how each reviewer gate performed in a pipeline run, as one JSONL line. The record is drafted when the run's PR is opened (**Draft**) and appended to the log once the PR is merged or closed (**Append**). The accumulated log answers questions like "what does codex add over the code-review gate" and "does the PR gate ever surface non-duplicate findings" from operational data instead of anecdotes.
+Record how each reviewer gate performed in a pipeline run, as one JSONL line. The accumulated log answers questions like "what does codex add over the code-review gate" and "does the PR gate ever surface non-duplicate findings" from operational data instead of anecdotes.
 
 ## Log location
 
@@ -142,7 +142,7 @@ Append once the PR is merged or closed, or right after the draft for a run witho
    - `--no-pr`: only for a run without a PR.
    - `--again`: only when the user agrees to a second record of the PR — duplicate runs skew per-gate aggregates.
 
-   When it refuses because the PR's head moved, bring the record up to date with the commits it lists, `diff` included. Only then set `head_sha` to the new head, and run it again. Report any other refusal to the user.
+   When it fails because the PR's head moved, and lists the commits since, bring the record up to date with them, `diff` included. Only then set `head_sha` to the new head, and run it again. Report any other failure to the user.
 
 3. Show the user the line the script prints, for a final visual check.
 
