@@ -1,11 +1,11 @@
 ---
 name: review-telemetry
-description: Append a normalized per-run record of reviewer-gate performance (findings and their triage, duplicates, cost) to the local telemetry log after a review pipeline run finishes.
+description: Keep a normalized per-run record of reviewer-gate performance (findings and their triage, duplicates, cost) in the local telemetry log — drafted when a review pipeline run's PR is opened and appended once that PR is merged or closed, or both when a run without a PR ends.
 ---
 
 # Review Telemetry
 
-Record how each reviewer gate performed in the pipeline run that just finished, as one append-only JSONL line. The accumulated log answers questions like "what does codex add over the code-review gate" and "does the PR gate ever surface non-duplicate findings" from operational data instead of anecdotes.
+Record how each reviewer gate performed in a pipeline run, as one JSONL line. The accumulated log answers questions like "what does codex add over the code-review gate" and "does the PR gate ever surface non-duplicate findings" from operational data instead of anecdotes.
 
 ## Log location
 
@@ -13,13 +13,13 @@ Record how each reviewer gate performed in the pipeline run that just finished, 
 ~/.claude/review-telemetry/runs.jsonl
 ```
 
-One line per pipeline run. Create the directory on first use (`mkdir -p ~/.claude/review-telemetry`).
+One line per pipeline run.
 
 ## Collect the run's facts
 
-Reconstruct from the current conversation's triage records, from `git` / `gh` for repo facts, and from the recording session itself for the model and effort it runs under:
+The recording session is the one that writes the draft. Reconstruct from the current conversation's triage records, from `git` / `gh` for repo facts, and from the recording session itself for the model and effort it runs under:
 
-- repo, PR number, pipeline skill name, diff stats (`gh pr view <N> --json additions,deletions,changedFiles`)
+- repo, PR number, pipeline skill name, diff stats (`gh pr view <N> --repo <owner/name> --json additions,deletions,changedFiles`)
 
 - `skills_version` — the development-skills state the gates ran under, attested by the recording session: run `git -C "${CLAUDE_SKILL_DIR}/" rev-parse --show-toplevel` and `git -C "${CLAUDE_SKILL_DIR}/" describe --tags --always --dirty`; the first names the repository the second describes, and once that repository is a development-skills checkout, the second's output is recorded verbatim. Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded. Run-level. Ask the user when you cannot vouch that what came back names the state the gates ran under.
 
@@ -110,38 +110,48 @@ Normalization rules:
 - Each iteration's reviewing model comes from the first of these that yields one: the reviewer's own output names it; the invocation pinned one, recorded as written — an alias stays an alias and is its own token, never folded into `fixer_model`; the session ran it, including through a subagent inheriting its model, which makes it `fixer_model`, and none when that is itself `null`; or a person who ran it states it. An iteration matching none has no known model.
 - `gates[].reviewer_model` is always written, and its value space is bounded: one model token, `"unobservable"`, or `null` — never a set encoded into a string. It takes the first branch that applies. **`"unobservable"`** — some iteration ran under a reviewer that exposes its model to nobody, `copilot-pr` being the case that reaches it. **`null`** — otherwise the gate is not attributable to one model, because some iteration's model is not known or the iterations did not all run under the same one. **A model token** — otherwise every iteration ran under that one model. Whatever the branch, `gaps` names every iteration whose model was knowable and went uncaptured.
 
+## Draft
+
+When the run's PR is opened, write its draft to a new file in `~/.claude/review-telemetry/drafts/`:
+
+```json
+{
+  "head_sha": "<the PR's head commit>",
+  "record": { "schema": 4, "repo": "owner/name", "pr": 123 }
+}
+```
+
+- `record` is the whole record, in the **Record shape**, without `recorded_at`, which the append sets.
+- `repo` and `pr` come from the PR's URL.
+- `head_sha` is the head the record covers: `gh pr view <pr> --repo <owner/name> --json headRefOid --jq .headRefOid`.
+
+A run with a PR and no draft of its own in that directory gets one when this skill is invoked. A run without a PR gets one when the run ends, with `null` for `pr` and `head_sha`.
+
 ## Append
 
-1. Build the record and validate it before touching the log:
+Append once the PR is merged or closed, or right after the draft for a run without a PR:
+
+1. Find the run's draft in `~/.claude/review-telemetry/drafts/` by its `repo` and `pr`, asking the user which one it is when several match and you did not write it. Bring its record up to date with what the run did after the draft was written, and fill in a field whose value only the merge settles.
+
+2. Run the script:
 
    ```bash
-   jq -e . /tmp/review-telemetry-record.json > /dev/null
+   "${CLAUDE_SKILL_DIR}/scripts/append-record.sh" [--no-pr] [--again] <draft-file>
    ```
 
-2. Check for an existing record of the same run:
+   - `--no-pr`: only for a run without a PR.
+   - `--again`: only when the user agrees to a second record of the PR — duplicate runs skew per-gate aggregates.
 
-   ```bash
-   rg -c '"repo": "owner/name", "pr": 123' ~/.claude/review-telemetry/runs.jsonl
-   ```
+   When it fails because the PR's head moved, and lists the commits since, bring the record up to date with them, `diff` included. Only then set `head_sha` to the new head, and run it again. Report any other failure to the user.
 
-   On a hit, surface it to the user and ask before appending a second record — duplicate runs skew per-gate aggregates.
+3. Show the user the line the script prints, for a final visual check, and delete the draft.
 
-3. Append as a single line:
-
-   ```bash
-   jq -c . /tmp/review-telemetry-record.json >> ~/.claude/review-telemetry/runs.jsonl
-   ```
-
-4. Echo the appended line back to the user for a final visual check.
-
-The log is append-only (`chflags uappnd`), so `>>` works and any rewrite fails with
-`Operation not permitted`. If the path is a symlink, the flag is on the target. To change the file,
-unlock it, change it, and re-lock:
+Where `chflags` exists, the script leaves the log under the `uchg` file flag, under which a write fails with `Operation not permitted`. The log's owner can clear the flag, so it stops a mistaken write, not a deliberate one. If the path is a symlink, the flag is on the target. To correct a record, unlock the log, change it, and re-lock:
 
 ```bash
-chflags nouappnd <log>
+chflags nouchg,nouappnd <log>
 # change
-chflags uappnd <log>
+chflags uchg <log>
 ```
 
 ## Reading the log
