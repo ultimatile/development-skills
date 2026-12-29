@@ -8,8 +8,7 @@
 #   --no-pr  the run has no PR: record.pr is null, and head_sha is not read.
 #   --again  append even though the log already holds a record of the PR.
 #
-# Exits 0 after printing the appended line, 2 on wrong usage, and with another nonzero status when any
-# step fails.
+# Exits 0 after printing the appended line, and nonzero otherwise.
 
 set -euo pipefail
 
@@ -65,6 +64,7 @@ log="$HOME/.claude/review-telemetry/runs.jsonl"
 if [[ -e "$log" ]]; then
   recorded="$(jq -s --arg repo "$repo" --argjson pr "$pr" \
     'map(select(.repo == $repo and .pr == $pr)) | length' "$log")" || refuse "$log does not parse"
+  [[ -z "$(tail -c 1 "$log")" ]] || refuse "$log does not end with a newline"
   [[ "$pr" == null || "$recorded" == 0 || -n "$again" ]] ||
     refuse "$log already holds a record of $repo#$pr; to append another, pass --again"
 fi

@@ -106,14 +106,13 @@ run() {
   code=$?
 }
 
-# expect_refused <name> <message> <args...>: the run exits with neither 0 nor 2, says <message>, and leaves a locked
-# log as it was.
+# expect_refused <name> <message> <args...>: the run exits nonzero, says <message>, and leaves a locked log as it was.
 expect_refused() {
   local name="$1" message="$2" before
   shift 2
   before="$(<"$log")"
   run "$@"
-  if [[ $code -ne 0 && $code -ne 2 && "$(<"$tmpdir/stderr")" == *"$message"* && "$(<"$log")" == "$before" && "$(flags)" == uchg ]]; then
+  if [[ $code -ne 0 &&"$(<"$tmpdir/stderr")" == *"$message"* && "$(<"$log")" == "$before" && "$(flags)" == uchg ]]; then
     echo "ok   $name"
   else
     echo "FAIL $name: exit $code, flags [$(flags)], stderr [$(<"$tmpdir/stderr")]"
@@ -237,12 +236,12 @@ expect_refused "truncated last line, with --again" "runs.jsonl does not parse" -
 echo '{"head_sha":null,"record":{"repo":"o/r","pr":null}}' >"$D"
 expect_refused "truncated last line, with --no-pr" "runs.jsonl does not parse" --no-pr "$D"
 
-run
-expect "no draft argument: exit 2" "$code" 2
-run "$D" "$D"
-expect "two draft arguments: exit 2" "$code" 2
-run --force "$D"
-expect "unknown option: exit 2" "$code" 2
+new_home '{"repo":"o/r","pr":1}'
+expect_refused "last line without its newline" "runs.jsonl does not end with a newline" --no-pr "$D"
+
+expect_refused "no draft argument" "usage: append-record.sh"
+expect_refused "two draft arguments" "usage: append-record.sh" "$D" "$D"
+expect_refused "unknown option" "usage: append-record.sh" --force "$D"
 
 echo "== interrupted"
 
