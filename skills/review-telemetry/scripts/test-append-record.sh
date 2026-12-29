@@ -305,7 +305,7 @@ for entry in "${pids[@]}"; do
 done
 expect "at least one run appends" "$([[ "$appended" == "1" ]] && echo none || echo some)" some
 expect "the log holds the records of the runs that exit 0, each on its own line" \
-  "$(jq -R 'fromjson | .pr' "$log" | sort -n | tr '\n' ' ')" "$appended "
+  "$(jq -R '(fromjson? // {pr: "damaged"}).pr' "$log" | sort -n | tr '\n' ' ')" "$appended "
 expect "every other run says the log was locked" "$unexplained" ""
 expect "the log is locked" "$(flags)" uchg
 

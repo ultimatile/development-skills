@@ -131,7 +131,7 @@ A run with a PR and no draft of its own in that directory gets one when this ski
 
 Append once the PR is merged or closed, or right after the draft for a run without a PR:
 
-1. Find the run's draft in `~/.claude/review-telemetry/drafts/` by its `repo` and `pr`. Bring its record up to date with what the run did after the draft was written, and fill in a field whose value only the merge settles.
+1. Find the run's draft in `~/.claude/review-telemetry/drafts/` by its `repo` and `pr`, asking the user which one it is when several match and you did not write it. Bring its record up to date with what the run did after the draft was written, and fill in a field whose value only the merge settles.
 
 2. Run the script:
 
