@@ -178,6 +178,16 @@ expect "log behind a symlink: exit 0" "$code" 0
 expect "log behind a symlink: the target holds both records" "$(prs)" "1 7 "
 expect "log behind a symlink: the target is locked" "$(stat -f %Sf "$HOME/target.jsonl")" uchg
 
+new_home
+mkdir "$tmpdir/no-chflags"
+for tool in bash jq cat date dirname mkdir mktemp rm tail; do
+  ln -s "$(command -v "$tool")" "$tmpdir/no-chflags/$tool"
+done
+ln -s "$tmpdir/bin/gh" "$tmpdir/no-chflags/gh"
+PATH="$tmpdir/no-chflags" STUB_STATE=MERGED STUB_HEAD=aaa run "$D"
+expect "no chflags: exit 0" "$code" 0
+expect "no chflags: the log holds the record" "$(prs)" "7 "
+
 new_home '{"repo":"o/r","pr":8}'$'\n''{"repo":"o/other","pr":7}'$'\n'
 STUB_STATE=MERGED STUB_HEAD=aaa run "$D"
 expect "records of another PR and of another repository's PR 7: exit 0" "$code" 0

@@ -73,12 +73,17 @@ line="$(mktemp)"
 trap 'rm -f "$line"' EXIT
 jq -c --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '.record + {recorded_at: $now}' "$draft" >"$line"
 
+# Without chflags, as on Linux, the log stays unlocked.
+set_flags() {
+  ! command -v chflags >/dev/null || chflags "$1" "$log"
+}
+
 mkdir -p "$(dirname "$log")"
-trap 'chflags uchg "$log"; rm -f "$line"' EXIT
+trap 'set_flags uchg; rm -f "$line"' EXIT
 [[ -e "$log" ]] || : >>"$log"
-chflags nouchg,nouappnd "$log"
+set_flags nouchg,nouappnd
 # One write per record: bash's printf splits a long line, and concurrent appends would interleave.
 cat "$line" >>"$log"
-chflags uchg "$log"
+set_flags uchg
 
 cat "$line"

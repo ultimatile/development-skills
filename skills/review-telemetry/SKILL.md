@@ -125,13 +125,13 @@ When the run's PR is opened, write its draft to a new file in `~/.claude/review-
 - `repo` and `pr` come from the PR's URL.
 - `head_sha` is the head the record covers: `gh pr view <pr> --repo <owner/name> --json headRefOid --jq .headRefOid`.
 
-A run with a PR and no draft of its own gets one when this skill is invoked. A run without a PR gets one when the run ends, with `null` for `pr` and `head_sha`.
+A run with a PR and no draft of its own in that directory gets one when this skill is invoked. A run without a PR gets one when the run ends, with `null` for `pr` and `head_sha`.
 
 ## Append
 
 Append once the PR is merged or closed, or right after the draft for a run without a PR:
 
-1. Bring the draft's record up to date with what the run did after the draft was written, and fill in a field whose value only the merge settles.
+1. Find the run's draft in `~/.claude/review-telemetry/drafts/` by its `repo` and `pr`. Bring its record up to date with what the run did after the draft was written, and fill in a field whose value only the merge settles.
 
 2. Run the script:
 
@@ -144,9 +144,9 @@ Append once the PR is merged or closed, or right after the draft for a run witho
 
    When it fails because the PR's head moved, and lists the commits since, bring the record up to date with them, `diff` included. Only then set `head_sha` to the new head, and run it again. Report any other failure to the user.
 
-3. Show the user the line the script prints, for a final visual check.
+3. Show the user the line the script prints, for a final visual check, and delete the draft.
 
-The log carries the `uchg` file flag, under which a write fails with `Operation not permitted`. The log's owner can clear the flag, so it stops a mistaken write, not a deliberate one. If the path is a symlink, the flag is on the target. To correct a record, unlock the log, change it, and re-lock:
+Where `chflags` exists, the script leaves the log under the `uchg` file flag, under which a write fails with `Operation not permitted`. The log's owner can clear the flag, so it stops a mistaken write, not a deliberate one. If the path is a symlink, the flag is on the target. To correct a record, unlock the log, change it, and re-lock:
 
 ```bash
 chflags nouchg,nouappnd <log>
