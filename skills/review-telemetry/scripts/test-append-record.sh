@@ -97,6 +97,11 @@ new_home() {
   fi
 }
 
+# write_draft <head_sha> <repo> <pr>: write $D, with head_sha and pr given as JSON.
+write_draft() {
+  printf '{"head_sha":%s,"record":{"repo":"%s","pr":%s}}\n' "$1" "$2" "$3" >"$D"
+}
+
 flags() { stat -f %Sf "$log"; }
 
 # prs: the PR numbers of the log's records, in order, each followed by a space.
@@ -149,7 +154,7 @@ if (echo '{}' >>"$log") 2>/dev/null; then got=written; else got=refused; fi
 expect "a direct >> on the log is refused" "$got" refused
 
 new_home
-echo '{"head_sha":"aaa","record":{"repo":"o/r","pr":7}}' >"$D"
+write_draft '"aaa"' o/r 7
 STUB_STATE=MERGED STUB_HEAD=aaa run "$D"
 expect "no log yet: exit 0" "$code" 0
 expect "no log yet: the log holds the record" "$(jq -c .pr "$log")" 7
@@ -183,7 +188,7 @@ expect "--again: exit 0" "$code" 0
 expect "--again: both records are there" "$(prs)" "7 7 "
 
 new_home '{"repo":"o/r","pr":null}'$'\n'
-echo '{"head_sha":null,"record":{"repo":"o/r","pr":null}}' >"$D"
+write_draft null o/r null
 run --no-pr "$D"
 expect "--no-pr, the repository's second run without a PR: exit 0" "$code" 0
 expect "--no-pr: both records are there" "$(prs)" "null null "
@@ -192,7 +197,7 @@ echo "== refused"
 
 new_home "$old"
 
-echo '{"head_sha":"aaa","record":{"repo":"o/r","pr":7}}' >"$D"
+write_draft '"aaa"' o/r 7
 STUB_STATE=OPEN STUB_HEAD=aaa expect_refused "open PR" "o/r#7 is OPEN" "$D"
 STUB_STATE=OPEN STUB_HEAD=bbb expect_refused "open PR whose head moved" "o/r#7 is OPEN" "$D"
 STUB_STATE="" expect_refused "the PR cannot be read" "no such PR" "$D"
@@ -204,7 +209,7 @@ expect "the head moved: the later commits are listed" "$(tail -n 2 "$tmpdir/stde
 STUB_STATE=MERGED STUB_HEAD=ccc expect_refused "the head moved and the commits cannot be listed" \
   "the head of o/r#7 is ccc, not head_sha aaa" "$D"
 
-echo '{"head_sha":null,"record":{"repo":"o/r","pr":null}}' >"$D"
+write_draft null o/r null
 expect_refused "no PR without --no-pr" "pass --no-pr" "$D"
 
 export STUB_STATE=MERGED STUB_HEAD=aaa
@@ -213,9 +218,12 @@ for bad in \
   '{"head_sha":"aaa","record":{"repo":"","pr":7}}' \
   '{"head_sha":"aaa","record":{"repo":"r","pr":7}}' \
   '{"head_sha":"aaa","record":{"repo":"h/o/r","pr":7}}' \
+  '{"head_sha":"aaa","record":{"repo":"o /r","pr":7}}' \
+  '{"head_sha":"aaa","record":{"repo":"o/r\n","pr":7}}' \
   '{"head_sha":"aaa","record":{"repo":"o/r"}}' \
   '{"head_sha":"aaa","record":{"repo":"o/r","pr":"7"}}' \
   '{"head_sha":"aaa","record":{"repo":"o/r","pr":0}}' \
+  '{"head_sha":"aaa","record":{"repo":"o/r","pr":-7}}' \
   '{"head_sha":"aaa","record":{"repo":"o/r","pr":7.5}}' \
   '{"record":{"repo":"o/r","pr":7}}' \
   '{"head_sha":"aaa","record":[]}' \
@@ -228,14 +236,14 @@ for bad in \
 done
 expect_refused "missing draft file" "is not one JSON object" "$tmpdir/absent"
 
-echo '{"head_sha":"aaa","record":{"repo":"o/r","pr":1}}' >"$D"
+write_draft '"aaa"' o/r 1
 expect_refused "the PR already has a record" "already holds a record of o/r#1" "$D"
 
 new_home "$old"'{"repo":"o/r","pr":2'
-echo '{"head_sha":"aaa","record":{"repo":"o/r","pr":7}}' >"$D"
+write_draft '"aaa"' o/r 7
 expect_refused "truncated last line" "runs.jsonl does not parse" "$D"
 expect_refused "truncated last line, with --again" "runs.jsonl does not parse" --again "$D"
-echo '{"head_sha":null,"record":{"repo":"o/r","pr":null}}' >"$D"
+write_draft null o/r null
 expect_refused "truncated last line, with --no-pr" "runs.jsonl does not parse" --no-pr "$D"
 
 new_home '{"repo":"o/r","pr":1}'
@@ -247,7 +255,7 @@ expect_refused "unknown option" "usage: append-record.sh" --force "$D"
 
 echo "== interrupted"
 
-echo '{"head_sha":"aaa","record":{"repo":"o/r","pr":7}}' >"$D"
+write_draft '"aaa"' o/r 7
 for start in "existing log" "new log"; do
   if [[ "$start" == "existing log" ]]; then new_home "$old"; else new_home; fi
   rm -f "$tmpdir/cat-started"
@@ -299,11 +307,11 @@ export GH_TOKEN
 first=241ff57de933a4452f45e434f6ce9f4faac7ce1e
 last=401131de060a3389a4c8745cdd7560a75beac37b
 new_home "$old"
-echo "{\"head_sha\":\"$first\",\"record\":{\"repo\":\"ultimatile/development-skills\",\"pr\":386}}" >"$D"
+write_draft "\"$first\"" ultimatile/development-skills 386
 expect_refused "merged PR, head_sha of an earlier commit" "not head_sha $first" "$D"
 expect "merged PR, head_sha of an earlier commit: the later one is listed" "$(tail -n 1 "$tmpdir/stderr")" \
   "$last fix(quality-list): define a usable helper with all its conditions"
-echo "{\"head_sha\":\"$last\",\"record\":{\"repo\":\"ultimatile/development-skills\",\"pr\":386}}" >"$D"
+write_draft "\"$last\"" ultimatile/development-skills 386
 run "$D"
 expect "merged PR, head_sha of its head: exit 0" "$code" 0
 expect "merged PR, head_sha of its head: the record is in the log" "$(prs)" "1 386 "

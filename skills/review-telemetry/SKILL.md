@@ -1,6 +1,6 @@
 ---
 name: review-telemetry
-description: Keep a normalized per-run record of reviewer-gate performance (findings and their triage, duplicates, cost) in the local telemetry log — drafted when a review pipeline run's PR is opened, appended once that PR is merged or closed.
+description: Keep a normalized per-run record of reviewer-gate performance (findings and their triage, duplicates, cost) in the local telemetry log — drafted when a review pipeline run's PR is opened and appended once that PR is merged or closed, or both when a run without a PR ends.
 ---
 
 # Review Telemetry
