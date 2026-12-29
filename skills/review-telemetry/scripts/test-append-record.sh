@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Contract test for append-record.sh, on logs under temporary home directories.
 #
-# A stub gh answers for every PR with STUB_STATE and STUB_HEAD, and fails when STUB_STATE is unset.
+# A stub gh answers for every PR of o/r with STUB_STATE and STUB_HEAD, and fails when STUB_STATE is unset.
 # The last section runs the real gh against a merged PR of this repository.
 #
 # Requires jq, chflags, and an authenticated gh with network access.
@@ -26,7 +26,7 @@ cat >"$tmpdir/bin/gh" <<'STUB'
 filter="${*: -1}"
 case "$1 $2" in
 "pr view")
-  [[ -n "${STUB_STATE:-}" ]] || { echo "stub: no such PR" >&2; exit 1; }
+  [[ -n "${STUB_STATE:-}" && "$4 $5" == "--repo o/r" ]] || { echo "stub: no such PR" >&2; exit 1; }
   jq -nr --arg s "$STUB_STATE" --arg h "$STUB_HEAD" "{state: \$s, headRefOid: \$h} | $filter"
   ;;
 "api --paginate")
@@ -50,16 +50,18 @@ fi
 exec /bin/cat "$@"
 STUB
 
-# With WAIT_FOR set, a run that has unlocked the log waits until that many runs have.
+# With WAIT_FOR set, a run that has unlocked the log waits until that many runs have, and fails after 10 s.
 cat >"$tmpdir/bin/chflags" <<'STUB'
 #!/usr/bin/env bash
 /usr/bin/chflags "$@" || exit
 if [[ -n "${WAIT_FOR:-}" && "$1" == nouchg* ]]; then
   : >"$tmpdir/unlocked/$PPID"
   # Without a sleep, so that the runs go on to write at nearly the same moment.
-  while [[ $SECONDS -lt 10 ]]; do
+  until
     arrived=("$tmpdir/unlocked"/*)
-    [[ ${#arrived[@]} -ge $WAIT_FOR ]] && break
+    [[ ${#arrived[@]} -ge $WAIT_FOR ]]
+  do
+    [[ $SECONDS -lt 10 ]] || { echo "stub: the other runs did not come" >&2; exit 1; }
   done
 fi
 STUB
@@ -108,11 +110,11 @@ run() {
 
 # expect_refused <name> <message> <args...>: the run exits nonzero, says <message>, and leaves a locked log as it was.
 expect_refused() {
-  local name="$1" message="$2" before
+  local name="$1" message="$2"
   shift 2
-  before="$(<"$log")"
+  cat "$log" >"$tmpdir/before"
   run "$@"
-  if [[ $code -ne 0 &&"$(<"$tmpdir/stderr")" == *"$message"* && "$(<"$log")" == "$before" && "$(flags)" == uchg ]]; then
+  if [[ $code -ne 0 && "$(<"$tmpdir/stderr")" == *"$message"* && "$(flags)" == uchg ]] && cmp -s "$log" "$tmpdir/before"; then
     echo "ok   $name"
   else
     echo "FAIL $name: exit $code, flags [$(flags)], stderr [$(<"$tmpdir/stderr")]"

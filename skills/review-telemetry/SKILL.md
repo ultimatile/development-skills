@@ -125,7 +125,7 @@ When the run's PR is opened, write its draft to a new file in `~/.claude/review-
 - `repo` and `pr` come from the PR's URL.
 - `head_sha` is the head the record covers: `gh pr view <pr> --repo <owner/name> --json headRefOid --jq .headRefOid`.
 
-A run whose PR has no draft gets one when this skill is invoked. A run without a PR gets one when the run ends, with `null` for `pr` and `head_sha`.
+A run with a PR and no draft of its own gets one when this skill is invoked. A run without a PR gets one when the run ends, with `null` for `pr` and `head_sha`.
 
 ## Append
 
