@@ -19,7 +19,7 @@ One line per pipeline run.
 
 The recording session is the one that writes the draft. Reconstruct from the current conversation's triage records, from `git` / `gh` for repo facts, and from the recording session itself for the model and effort it runs under:
 
-- repo, PR number, pipeline skill name, diff stats (`gh pr view <N> --json additions,deletions,changedFiles`)
+- repo, PR number, pipeline skill name, diff stats (`gh pr view <N> --repo <owner/name> --json additions,deletions,changedFiles`)
 
 - `skills_version` — the development-skills state the gates ran under, attested by the recording session: run `git -C "${CLAUDE_SKILL_DIR}/" rev-parse --show-toplevel` and `git -C "${CLAUDE_SKILL_DIR}/" describe --tags --always --dirty`; the first names the repository the second describes, and once that repository is a development-skills checkout, the second's output is recorded verbatim. Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded. Run-level. Ask the user when you cannot vouch that what came back names the state the gates ran under.
 
