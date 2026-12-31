@@ -15,7 +15,7 @@ Every value of either field is judged on **one finding in isolation** — no dep
 
 ## The two fields
 
-Each finding holds exactly one validity and, as **Response** below states, at most one response. A finding may be *re-triaged* after investigation (e.g. `uncertain-validity` → `valid`), which can change either field, but at any moment it holds one value of each field it carries. What a value tells the run to do with a finding binds only while the finding holds that value.
+Each finding holds exactly one validity and, as **Response** below states, at most one response. A finding may be *re-triaged* after investigation (e.g. `uncertain-validity` → `valid`), which can change either field, but at any moment it holds one value of each field it carries.
 
 ### Validity
 
@@ -29,7 +29,7 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 ### Response
 
-A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response the user directs holds over any response another rule of this file would give.
+A finding takes a response when its validity is `valid`; at any other validity it takes none, except `defer` and `wontfix` below. A response the user directs holds over any response another rule of this file would give.
 
 - **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
@@ -40,11 +40,9 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
   The correct handling is to **re-enter `research`** with the work's issue number as its argument and the finding as what it investigates, or with the finding as the task where the work has no issue, then escalate only the genuinely user-owned residue (scope authority, taste, an external constraint).
 
-- **defer** — the finding's fix is understood, and the user directs that it not be fixed in this run, by any direction other than one that meets `wontfix` below. A fix is understood, here and in `wontfix`, exactly when it is one of the local edits. Keep a follow-up for it and do not fix now; a follow-up is an issue or a note that carries the finding to a later fix. This response or `wontfix` takes the place of any local edit the finding held.
+- **defer** — the user directs that the finding be left unfixed in this run. Keep a follow-up, an issue or a note that carries the finding to a later fix. The decision is the user's alone.
 
-- **wontfix** — the finding's fix is understood, and the user directs both that it not be fixed in this run and that no follow-up be kept. The decision is the user's alone; the run records the response and the user's reasoning, which states what the fix would have cost. Both a reason to postpone and a reason to drop the fix can hold of one finding; where they do, the user's direction, not the reason, selects.
-
-- **abandoned** — the user directs that no further work be done on the finding in this run, and either its validity is `uncertain-validity` or `invariant-premise-check`, or it is `valid` and its resolution is not a local edit. The decision is the user's alone; the run records the response and the user's reasoning, and keeps a follow-up where the user directs that one be kept. While a finding holds it, what the finding's validity directs is suspended; it takes the place of `opens-a-question` where the finding held that.
+- **wontfix** — the user directs that the finding be left unfixed and that no follow-up be kept. The decision is the user's alone.
 
 ## Recording the fields
 
@@ -56,11 +54,7 @@ A record that holds one slug per finding — a telemetry line, a reply marker �
 
 ## Closed findings
 
-A finding is **closed** while it holds a closing value and the run has done what that value directs, a closing value being validity `false-positive` or response `defer`, `wontfix` or `abandoned`.
-
-## Taking a finding as its triage directs
-
-Taking a finding as its triage directs follows it through every re-triage that work produces, and ends when the finding is closed or the edit that resolves it has been made.
+A finding is **closed** while it holds `false-positive`, `defer` or `wontfix` and the run has done what that value directs.
 
 ## Response selection (valid findings)
 
@@ -72,9 +66,8 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 - **load-bearing** — does the target text, taken as a whole across every copy the finding concerns, genuinely require the disputed content (e.g. the coverage an enumeration claims, the statement divergent copies make, the behavior a description asserts)? Judge the need for the content itself, not whether deleting one copy happens to leave it stated elsewhere.
 
-**Axes**:
+**Axis**:
 
-- **severity** — exclusive tiers; take the first that applies. `critical`: the specified behavior is wrong on the happy path. `may-fail`: a failure mode exists. `consistency-only`: behavior is identical under every admissible reading; only descriptions can drift. Severity does not choose the edit — the selection below is severity-independent. Severity bears instead on declining the fix: a finding at `critical` does not ordinarily warrant `wontfix`.
 - **case-space** — `bounded` / `unbounded`; defined whenever the finding is a coverage-gap claim — the rule's domain may be stated as an enumeration, stated as a prose predicate, or left implicit (`n-a` for findings that claim no coverage gap). A domain not shown bounded (finite, closed membership) is classified `unbounded`; an implicit domain is never shown bounded.
 
 **The local edits**:
@@ -96,13 +89,11 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 - **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
 
-- **Coverage-gap claim**, `unbounded` → never add the case, at any severity. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
+- **Coverage-gap claim**, `unbounded` → never add the case. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
 
 - **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
 
 - **Otherwise** (a statement misdescribes the behavior it annotates, a wrong action, a typo) → `fix-in-place`: correct it, when load-bearing is true; `delete` when it is false.
-
-The selected edit is applied in the current run, subject to the question the local edits put to the user for an out-of-scope edit; a re-triage that gives the finding a response other than a local edit, or another validity, exits instead. Declining the fix is such an exit; this section does not settle which response a declined finding takes, and the entries under **Response** above govern that question.
 
 The regeneration signal — whether the target sentence was written to answer a prior finding — is iteration history, out of scope here per **Scope: stateless, per-finding**.
 
@@ -112,7 +103,7 @@ This section applies to the findings of a review of a plan that carries `researc
 
 ## Pre-existing instances do not license dismissal
 
-A finding is not given validity `false-positive`, or response `defer`, `wontfix` or `abandoned`, merely because the surrounding code already exhibits the same flaw. Pre-existing instances of a problem are unextracted debt, not a convention that licenses adding another — "matches the surrounding code" describes the debt, it does not dismiss the finding. Dismissal still requires the value's own bar: for `false-positive`, context that makes *this* finding wrong; for `defer`, `wontfix` and `abandoned`, the user's direction the entry names.
+A finding is not given validity `false-positive` merely because the surrounding code already exhibits the same flaw. Pre-existing instances of a problem are unextracted debt, not a convention that licenses adding another — "matches the surrounding code" describes the debt, it does not dismiss the finding. Dismissal still requires context that makes *this* finding wrong.
 
 ## opens-a-question vs uncertain-validity
 
