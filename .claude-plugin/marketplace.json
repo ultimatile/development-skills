@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "End-to-end development workflow skills for Claude Code — research, implement, review, PR",
-    "version": "2027.1.2"
+    "version": "2027.1.3"
   },
   "plugins": [
     {
