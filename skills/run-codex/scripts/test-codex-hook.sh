@@ -5,8 +5,6 @@
 # codex runs with a temporary CODEX_HOME against a stand-in for the model API on
 # localhost, so the test needs no account.
 #
-# Requires codex, jq, rg and python3.
-#
 # Run:
 #   bash test-codex-hook.sh
 
@@ -15,7 +13,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN="$SCRIPT_DIR/run-codex.sh"
 
-for tool in codex jq rg python3; do
+for tool in codex git jq rg python3; do
   command -v "$tool" >/dev/null || {
     echo "test-codex-hook.sh: $tool is required" >&2
     exit 1

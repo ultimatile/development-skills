@@ -62,9 +62,9 @@ requests="$dir/requests.jsonl"
 # Codex pipes this hook a JSON payload naming the model of each model request, and runs it
 # alongside hooks configured elsewhere.
 hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command='cat >> \"\$RUN_CODEX_REQUESTS\"'}]}]"
-# Codex silently skips a hook that has no trust record with the hash of its definition. This
-# record covers the hook above and no other. `hooks/list` of `codex app-server`, started with
-# the same hook, reports the hash as `currentHash`.
+# Codex silently skips a hook passed with -c unless a trust record holds the hash of its
+# definition. This record covers the hook above and no other. `hooks/list` of
+# `codex app-server`, started with the same hook, reports the hash as `currentHash`.
 trust='hooks.state={"/<session-flags>/config.toml:post_model_request:0:0"={trusted_hash="sha256:2b072df30582f9003cd35af25c8bd88164da9d186a7a2e2d94350ceb70873ffc"}}'
 
 if [[ "$mode" == prompt ]]; then
