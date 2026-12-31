@@ -141,7 +141,7 @@ Runs only after the user has merged.
 
 - **A halted done-check stops the pipeline.** This binds every `/done-check` invocation here. A halted run emits no table. The step that invoked it does not complete: do not fix, do not commit, do not re-review. It has surfaced something to the user; that is where the pipeline waits.
 
-- **Prerequisite change.** When a valid finding's fix is a change that must land on the root as a PR of its own before this change, ask the user, before acting on the finding, whether to stop this run and land that change first.
+- **Prerequisite change.** When a valid finding's fix is a change that must land on the root as a PR of its own before this change, ask the user, before acting on the finding, whether to stop this run and land that change first, recommending who should make that PR.
 
 - **Done-check delta mode.** `done-check` defines the mode, what a delta report carries, and what its step 5 gate binds. Satisfy that gate before the subsequent `/stage-commit-push` rather than only the ⚠ the delta printed. Pay special attention to:
 
