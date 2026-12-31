@@ -20,8 +20,9 @@ for tool in codex git jq rg python3; do
   }
 done
 
+tmpdir="$(mktemp -d)" || exit 1
 # codex compares the path of a trusted project with symlinks resolved.
-tmpdir="$(cd "$(mktemp -d)" && pwd -P)"
+tmpdir="$(cd "$tmpdir" && pwd -P)" || exit 1
 server=""
 trap '[[ -n "$server" ]] && kill "$server"; rm -rf "$tmpdir"' EXIT
 
