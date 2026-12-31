@@ -29,9 +29,9 @@ Each finding holds exactly one validity and, as **Response** below states, at mo
 
 ### Response
 
-A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response that the user's direction or a caller's own rule gives the finding holds over any response another rule of this file would give it. That covers `defer`, `wontfix` and `abandoned`, each by its entry's conditions, and a local edit; a local edit given this way is recorded under the kind of the edit the direction or rule describes, and as `fix-in-place` where none of the other kinds fits it.
+A finding takes a response when its validity is `valid`; at any other validity it takes none, except `abandoned` below. A response the user directs holds over any response another rule of this file would give.
 
-- **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. `review-telemetry`'s log queries hold the one copy of that list that cannot point there, with the earlier single-slot `actionable` added to it; a change to the list changes that copy too, and the added `actionable` stays. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
+- **The local edits** are the responses **Response selection (valid findings)** below lists under that name, defines and selects among. A local edit is one the run makes directly, needing none of the non-local work that defines `opens-a-question` below, however many sites it touches. A run that judges the edit out of scope for the current task asks the user whether to make it in this run, and makes it only if the user says to.
 
 - **opens-a-question** — the finding **is real**, but its resolution is **non-local**: it needs investigation or a design choice beyond a local edit. Both default reactions are wrong here:
 
@@ -46,15 +46,9 @@ A finding takes a response when its validity is `valid`; at any other validity i
 
 - **abandoned** — the user directs that no further work be done on the finding in this run, and either its validity is `uncertain-validity` or `invariant-premise-check`, or it is `valid` and its resolution is not a local edit. The decision is the user's alone; the run records the response and the user's reasoning, and keeps a follow-up where the user directs that one be kept. While a finding holds it, what the finding's validity directs is suspended; it takes the place of `opens-a-question` where the finding held that.
 
-## Reading a finding's response
-
-A step that decides how a finding is handled — by acting on its response, weighing it, carrying it forward or routing on it — and reads a response that **Response selection (valid findings)** gave before the run has acted on it, before its edit is made or before `research` is entered for an `opens-a-question`, reads Response selection's output on its inputs as they stand. The recorded response is that output only while its inputs are known to be unchanged; otherwise, a missing record included, the step selects again.
-
-Every other response is read as recorded: one the user's direction gave; one a caller's own rule gave; one another section of this file gives; one the run has acted on, which records what was done; and any response a record of the run's history keeps, such as a telemetry line, which holds what the triage gave.
-
 ## Recording the fields
 
-A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it, for an edit **Response selection (valid findings)** gave, the reason the disputed content is or is not load-bearing, as that section defines load-bearing, or, for an edit the user's direction or a caller's own rule gave, that direction or rule. A response selected again under **Reading a finding's response** replaces the recorded one, with its own reason. A `valid` finding with no response recorded is not yet triaged.
+A triage that a runner presents or returns carries, for each finding, its validity and, where it has one, its response. Beside a local edit it always carries the edit itself — what changes, and where — and with it, for an edit **Response selection (valid findings)** gave, the reason the disputed content is or is not load-bearing, as that section defines load-bearing. A `valid` finding with no response recorded is not yet triaged.
 
 ## The finding's slug
 
