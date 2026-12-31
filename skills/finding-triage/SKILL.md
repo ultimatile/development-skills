@@ -99,7 +99,7 @@ The regeneration signal — whether the target sentence was written to answer a 
 
 ## Findings judged against a plan's Failure scenarios section
 
-This section applies to the findings of a review of a plan that carries `research`'s Failure scenarios section. The plan deliberately handles only the scenarios the section lists as covered. A finding that asks for a guard, a validation, or other defensive handling against any other scenario is therefore `false-positive`, unless it shows that the section is wrong about that scenario or, where the section does not list it, that its Occurs is `likely`, as `tabulate-failure-scenarios` defines it. Every other finding is triaged by the fields above.
+This section applies to the findings of a review of a plan that carries `research`'s Failure scenarios section. The plan deliberately handles only the scenarios the section lists as covered. A finding that asks for a guard, a validation, or other defensive handling only against other scenarios is therefore `false-positive`, unless it shows that the section is wrong about one of them or, where the section does not list it, that its Occurs is `likely`, as `tabulate-failure-scenarios` defines it. Every other finding is triaged by the fields above.
 
 ## Pre-existing instances do not license dismissal
 
