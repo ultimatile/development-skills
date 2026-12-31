@@ -126,7 +126,7 @@ metrics_exporter = "none"
 [features]
 statsig_gates = false
 EOF
-  (cd "$repo" && CODEX_HOME="$home" REPO_HOOK_RAN="$tmpdir/repo-hook-$name" "$@") \
+  (cd "$repo" && TMPDIR="$tmpdir" CODEX_HOME="$home" REPO_HOOK_RAN="$tmpdir/repo-hook-$name" "$@") \
     >"$tmpdir/out-$name" 2>&1 </dev/null
 }
 
