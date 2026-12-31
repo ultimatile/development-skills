@@ -59,23 +59,26 @@ result="$dir/result"
 log="$dir/log"
 requests="$dir/requests.jsonl"
 
-# When Codex runs this hook, it pipes in a JSON payload naming the model of each model request.
-# Codex loads hooks layer by layer (codex-rs/hooks/src/engine/discovery.rs), so this one runs
+# Codex pipes this hook a JSON payload naming the model of each model request, and runs it
 # alongside hooks configured elsewhere.
-hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command=\"cat >> '$requests'\"}]}]"
+hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command='cat >> \"\$RUN_CODEX_REQUESTS\"'}]}]"
+# Codex silently skips a hook that has no trust record with the hash of its definition. This
+# record covers the hook above and no other. `hooks/list` of `codex app-server`, started with
+# the same hook, reports the hash as `currentHash`.
+trust='hooks.state={"/<session-flags>/config.toml:post_model_request:0:0"={trusted_hash="sha256:2b072df30582f9003cd35af25c8bd88164da9d186a7a2e2d94350ceb70873ffc"}}'
 
 if [[ "$mode" == prompt ]]; then
   # `-` makes codex read the prompt from stdin.
-  args=(exec --ephemeral -o "$result" -c "$hook")
+  args=(exec --ephemeral -o "$result" -c "$hook" -c "$trust")
   [[ -n "$schema" ]] && args+=(--output-schema "$schema")
   args+=(-)
   input="$prompt_file"
 else
-  args=(exec review --ephemeral -o "$result" -c "$hook" "$@")
+  args=(exec review --ephemeral -o "$result" -c "$hook" -c "$trust" "$@")
   input=/dev/null
 fi
 
-codex "${args[@]}" <"$input" >"$log" 2>&1
+RUN_CODEX_REQUESTS="$requests" codex "${args[@]}" <"$input" >"$log" 2>&1
 rc=$?
 
 if [[ $rc -ne 0 ]]; then

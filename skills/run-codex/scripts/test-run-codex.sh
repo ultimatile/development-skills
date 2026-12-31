@@ -29,7 +29,7 @@ cmd=""
 args=("$@")
 for ((i = 0; i < ${#args[@]}; i++)); do
   [[ "${args[i]}" == "-o" ]] && out="${args[i + 1]}"
-  if [[ "${args[i]}" == "-c" && "${args[i + 1]}" =~ command=\"(.*)\"\}\]\}\]$ ]]; then
+  if [[ "${args[i]}" == "-c" && "${args[i + 1]}" =~ command=\'(.*)\'\}\]\}\]$ ]]; then
     cmd="${BASH_REMATCH[1]}"
   fi
 done
@@ -89,6 +89,8 @@ expect() {
 }
 
 completed='{"model":"m1","hook_event_name":"PostModelRequest","status":"completed"}'
+hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command='cat >> \"\$RUN_CODEX_REQUESTS\"'}]}]"
+trust='hooks.state={"/<session-flags>/config.toml:post_model_request:0:0"={trusted_hash="sha256:2b072df30582f9003cd35af25c8bd88164da9d186a7a2e2d94350ceb70873ffc"}}'
 
 STUB_EXIT=1 STUB_RESULT='{"verdict":"approve","findings":[]}' run prompt "$P"
 expect "nonzero exit -> failed" "$(field status)" "failed"
@@ -124,9 +126,8 @@ STUB_RESULT='{"verdict":"approve","findings":[]}' run prompt --schema "$tmpdir/s
 expect "conforming result -> completed" "$(field status)" "completed"
 expect "completed -> script exit 0" "$code" "0"
 dir="$(dirname "$(field result)")"
-hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command=\"cat >> '$dir/requests.jsonl'\"}]}]"
 expect "prompt argv" "$(tr '\n' '|' <"$RECORD/argv")" \
-  "exec|--ephemeral|-o|$dir/result|-c|$hook|--output-schema|$tmpdir/schema.json|-|"
+  "exec|--ephemeral|-o|$dir/result|-c|$hook|-c|$trust|--output-schema|$tmpdir/schema.json|-|"
 expect "run directory is under TMPDIR" "$(dirname "$dir")" "$TMPDIR"
 
 STUB_RESULT='prose review' run prompt "$P"
@@ -163,9 +164,8 @@ expect "prompt stays out of argv" "$(tail -1 "$RECORD/argv")" "-"
 STUB_RESULT=x run review --base X
 result_path="$(field result)"
 dir="$(dirname "$result_path")"
-hook="hooks.PostModelRequest=[{hooks=[{type=\"command\",command=\"cat >> '$dir/requests.jsonl'\"}]}]"
 expect "review argv" "$(tr '\n' '|' <"$RECORD/argv")" \
-  "exec|review|--ephemeral|-o|$dir/result|-c|$hook|--base|X|"
+  "exec|review|--ephemeral|-o|$dir/result|-c|$hook|-c|$trust|--base|X|"
 expect "log holds stdout and stderr" "$(tr '\n' '|' <"$(field log)")" "stub stdout|stub stderr|"
 expect "stdout is the four lines" "$(printf '%s\n' "$out" | cut -d: -f1 | tr '\n' '|')" "status|model|result|log|"
 
