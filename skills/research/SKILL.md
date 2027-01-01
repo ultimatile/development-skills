@@ -178,11 +178,11 @@ Report the plan back to the main context.
 
 A plan can hold for everything it names and still fail on something it does not name. Ask of the plan:
 
-1. Does what it delivers depend on code outside it? A new public symbol does when no current or planned code branches on its value; storing, copying or returning the value is not branching.
-2. Does a setting it changes bind more than the plan means it to? List every unit the setting binds before answering.
+1. Does what it delivers hold only if consumer code outside the plan honors it? That is so for a new public symbol when no current or in-plan code branches on its value; storing, copying or returning the value is not branching.
+2. Does a setting it changes bind anything other than what the plan means it to? List every unit the setting binds before answering.
 3. Does each build, test or benchmark it relies on exercise what it is evidence for: the build configuration in which the new obligation has to hold, or the changed path itself?
 
-Close each gap in the plan, by bringing in what is missing, leaving out what depends on it, narrowing the setting, or adding the missing check to the Step 3 test plan, or ask the user.
+Close each gap in the plan, by bringing in what is missing, leaving out what depends on it, correcting what the setting binds, or adding the missing check to the Step 3 test plan, or ask the user.
 
 ## Step 5 — Plan review gate (mandatory offer)
 
