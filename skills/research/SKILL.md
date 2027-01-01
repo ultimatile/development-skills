@@ -140,17 +140,9 @@ This section is **mandatory**. Every hypothesis Step 2 decides `inconclusive` or
 
 If none, write `Inconclusive / Deferred items: none identified` explicitly.
 
-### Filter unresolved questions before listing them
+### Settle choices before asking the user
 
-Before escalating a sub-decision to the user as "unresolved":
-
-1. **Workspace patterns** — search the workspace (`rg`, `fd`) for analogous constructs. If the workspace consistently does X, that is the answer.
-2. **Memory and prior conversation** — check available memory entries and recent turns for decisions on the same axis.
-3. **Step 2 results** — re-read Step 2 output. A recommendation a `confirmed` hypothesis backs is resolved unless contradicted elsewhere.
-
-A sub-decision is genuinely unresolved only when the above are silent or contradictory. "More than one technically-viable option exists" is not unresolved — it is analysis you owe the user. When you do escalate, state what you checked.
-
-Report the plan back to the main context.
+Before putting a choice to the user, look for its answer in what the workspace consistently does, in decisions held in memory or the conversation, and in what a `confirmed` hypothesis backs. Ask only when these are silent or contradict each other, and state what you checked. That more than one option would work is not a question: it is analysis you owe the user.
 
 ## Step 4 — Reachability check (mandatory)
 
