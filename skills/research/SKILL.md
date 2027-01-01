@@ -170,7 +170,7 @@ After Step 3 produces a plan and before the plan goes to the user for approval:
 
    Distinguishing the two: an implementation concern asks "given the plan's assumptions, is the proposed approach sound?"; a premise concern asks "are the plan's assumptions actually true?". If the reviewer would have given a different answer with empirical evidence in hand, it's a premise concern.
 
-3. **Loop gate**: after patching, re-run `codex-plan-review` per its Step 4 re-run rule. Exit the loop when the last valid verdict is `approve` or `approve with conditions`. Cap: 3 iterations within the same premise. If the cap is reached, or if the loop sits at `reject` with no further re-run warranted, surface the verdict and outstanding findings to the user and ask whether to proceed as-is, patch further manually, or escalate. Premise concerns return to Step 1 and reset the counter — iteration count is per-premise, not lifetime.
+3. **Loop gate**: a rejected plan does not go on. After a `reject`, patch the plan and review it again. After a second, return to Step 1, as for a premise concern. A run reviews its plans at most four times. When the fourth review lets no plan go on, or sooner when you judge that none will hold, stop and post no plan. Report the last verdict and its open findings, why no plan holds, and which part of the issue would. Do not ask the user whether to go on with a rejected plan.
 
 4. **The plan that exits this step is the contract.** Step 7 posts that plan once and does not revise it afterwards; there is no "post then revise" loop. Every revision — this step's, the user's at approval, a discharge, a `gh-body-audit` fix — happens before posting.
 
