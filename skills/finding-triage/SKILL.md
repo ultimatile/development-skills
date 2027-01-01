@@ -58,44 +58,21 @@ A finding is **closed** while it holds `false-positive`, `defer` or `wontfix` an
 
 ## Response selection (valid findings)
 
-A valid finding whose resolution is non-local takes `opens-a-question`, and any other takes the local edit the rules below select — per-finding and stateless, like every value above.
-
-**Inputs**: the finding; the target text, with the change, the code and the other documentation it concerns; the evidence the run has already produced (test results, executed probes); and the predicate below.
-
-**Predicate**:
-
-- **load-bearing** — does the target text, taken as a whole across every copy the finding concerns, genuinely require the disputed content (e.g. the coverage an enumeration claims, the statement divergent copies make, the behavior a description asserts)? Judge the need for the content itself, not whether deleting one copy happens to leave it stated elsewhere.
-
-**Axis**:
-
-- **case-space** — `bounded` / `unbounded`; defined whenever the finding is a coverage-gap claim — the rule's domain may be stated as an enumeration, stated as a prose predicate, or left implicit (`n-a` for findings that claim no coverage gap). A domain not shown bounded (finite, closed membership) is classified `unbounded`; an implicit domain is never shown bounded.
+A valid finding whose resolution is non-local takes `opens-a-question`, and any other takes one of the local edits below, which need not be the one the finding asks for.
 
 **The local edits**:
 
-- **fix-in-place** — a local edit to the target text; the edit the finding asks for is the usual one.
+- **fix-in-place** — correct the target where it stands, or move it to where it belongs.
 - **generalize** — restate the coverage intensionally: replace an enumeration with its defining predicate, or correct a stated predicate so it covers the domain.
 - **delete** — remove the claim that generates the disputed surface, together with the references to it.
 - **deduplicate** — collapse copies into one statement plus references.
 
-**Selection — which edit.** Dispatch on the finding's class; take the first branch that fits. Where an edit fits more than one of the kinds above, the kind the branch names is the one recorded:
+Take the first that fits:
 
-- **Unneeded documentation** — the questions of `quality-list`'s `documentation-surface` item report the disputed passage, whatever the finding says of it. The item's concern is recorded as the reason the content is or is not load-bearing, and what stays carries any correction the finding calls for. Take the first that fits:
-
-  - off-subject, about a behavior of a feature that still exists, which nothing else documents, where the passage predates the change or the change makes the behavior → `fix-in-place`: move it to the surface it is about;
-  - off-subject or perishable → `delete`;
-  - restated → `deduplicate`, what the reader already has being the statement that stays.
-
-  A finding that the text and the code disagree takes this branch only where the text is what is wrong. A finding that a behavior lacks a test does not take it, except where nothing but a passage deleted here calls for the test: then none is added.
-
-- **Coverage-gap claim** (case-space is defined), `bounded` → add the missing case (`fix-in-place`) when load-bearing is true; `delete` the claim that declares the domain when it is false.
-
-- **Coverage-gap claim**, `unbounded` → never add the case. `generalize` when load-bearing is true; `delete` when it is false. When `generalize` is selected but the defining predicate is not derivable from the finding and the target text, the response is `opens-a-question` instead.
-
-- **Drift between copies of one rule** — the same rule stated in more than one place, whether or not the drift affects behavior → `deduplicate` when load-bearing is true (the collapsed statement carries the corrected content); `delete` when it is false. Rewriting the divergent copies in place is not an outcome.
-
-- **Otherwise** (a statement misdescribes the behavior it annotates, a wrong action, a typo) → `fix-in-place`: correct it, when load-bearing is true; `delete` when it is false.
-
-The regeneration signal — whether the target sentence was written to answer a prior finding — is iteration history, out of scope here per **Scope: stateless, per-finding**.
+1. The disputed content is not **load-bearing**: the target, taken as a whole across every copy the finding concerns, does not need it → `delete`. Documentation that the questions of `quality-list`'s `documentation-surface` item report is not load-bearing where it stands, whatever the finding says of it; but where it is restated, `deduplicate`, and where it is off-subject and nothing else documents the behavior it is about, move it to the surface it is about.
+2. The finding reports a case that a rule or a list misses → add it only where the set of cases is shown to be finite and closed; otherwise `generalize`.
+3. The finding reports that one rule is stated in more than one place, whether or not the copies agree → `deduplicate`, not a correction of each copy.
+4. Otherwise → `fix-in-place`.
 
 ## Findings judged against a plan's Failure scenarios section
 
