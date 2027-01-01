@@ -47,10 +47,7 @@ Check whether `$ARGUMENTS` names an existing issue or is free text describing a 
    - `empirical` — resolved by reading code, running tests, observing runtime, inspecting git history, querying spec / external API / caller behavior. Probes in Step 2 handle these.
    - `derivational` — resolved by deductive reasoning from defining equations / type laws / protocol axioms / mathematical or physical first principles. The truth value of a derivational hypothesis does not depend on the state of the codebase; reading more code will not resolve it. Step 2 handles these in the main context, not via subagents.
 
-   Disambiguation test: "if the codebase did not exist, would the claim still have a definite truth value?" Yes → derivational. No → empirical. Two follow-on rules:
-
-   - **Numerical verification stays derivational.** "Construct a candidate → check against an oracle (spec, reference value, closed-form ground truth)" is derivational; resolve in Step 2.B with a scratch script outside the project tree.
-   - **Misclassification signal.** If a probe's action is "write code in the project, then check whether it works", it is a derivational gap dressed as an empirical probe — re-classify before the plan exits research.
+   Disambiguation test: "if the codebase did not exist, would the claim still have a definite truth value?" Yes → derivational. No → empirical.
 
 7. **Specific-example claim sweep (REQUIRED when applicable).** If the plan attaches deductive properties to a concrete example ("this example is symmetric / non-degenerate / exercises the multi-X path"), each property MUST be a separate `derivational` hypothesis — "obvious" is not an exemption. Form: "Example E has property P, derivable from E's defining equations / specification."
 
@@ -90,25 +87,15 @@ Subagent contract:
 
 ### Step 2.B — Derivational hypotheses (deductive verification in main context)
 
-Each `derivational` hypothesis is resolved by working out the deduction explicitly, not by reading code. The deduction may take either form:
+The main context, not a subagent, settles each `derivational` hypothesis by deduction, not by reading code:
 
-- **Symbolic** — pen-and-paper algebra / type-law rewriting / protocol-axiom application.
-- **Numerical** — when the closed form is too messy, reduce to a numerical identity against an oracle (published reference matrix, closed-form spec, ground-truth value); run a scratch script outside the project tree. This **is** the derivation, not a deferred implementation probe.
+1. **State the defining equations, axioms or specification clauses** the claim rests on, quoted from an external source or reproduced from the project.
+2. **Derive the claimed property from them** in steps a reader can retrace. When the closed form is too messy, reduce the claim to a numerical identity against an oracle, such as a published value or a closed-form spec, and run a scratch script outside the project tree; this is the derivation.
+3. **Attempt a counterexample**: from the same equations, try to construct an instance for which the claim fails.
 
-Subagents cannot resolve derivational hypotheses.
+Its Decision is one of the four above: `confirmed` when the derivation is complete and the counterexample attempt failed, `rejected` when that attempt succeeded, `inconclusive` when an axiom is missing, a specification is ambiguous or conventions conflict, with the missing piece as a `probe:` for Step 2.A. Writing the code in the project and checking whether it works does not settle it.
 
-For each derivational hypothesis:
-
-1. **State the defining equations / axioms / specification clauses** the example or claim rests on. Quote the source if it is an external spec (RFC, protocol doc, mathematical definition); reproduce it if it is a project-internal definition.
-2. **Derive forward from the defining equations to the claimed property.** Show the deductive steps. A derivation that ends in "therefore P holds" without reproducible steps is unacceptable.
-3. **Attempt a counterexample (the disconfirming step).** Try to construct an instance of the example where the claimed property fails, working from the defining equations. A property that resists counterexample construction is corroborated; one that admits a counterexample falsifies the hypothesis.
-4. **Report a Decision** in the four-state shape from Step 2, with these derivational-specific resolutions:
-   - `confirmed` — derivation completed AND counterexample construction failed
-   - `rejected` — counterexample constructed (the claim is false; plan needs revision before continuing)
-   - `inconclusive` — derivation incomplete due to missing axiom / ambiguous spec / convention conflict; attach the missing piece as an empirical `probe:` routing back through Step 2.A. ("Code it up and check at implementation time" is not valid — use the numerical-derivation lane.)
-   - `deferred` — outside current scope; attach reason and resolution-point
-
-A `rejected` derivational hypothesis is a **plan bug**. Correct the plan and re-derive before Step 3. A plan that attaches deductive properties to examples without reproducing the derivation fails this step.
+When one is `rejected`, correct the plan and derive again before Step 3.
 
 ## Step 3 — Consolidate into implementation plan
 
