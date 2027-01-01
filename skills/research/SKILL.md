@@ -140,7 +140,7 @@ This section is **mandatory**. Every hypothesis Step 2 decides `inconclusive` or
 
 If none, write `Inconclusive / Deferred items: none identified` explicitly.
 
-### Choices to put to the user
+### Settle choices before asking the user
 
 Before putting a choice to the user, look for its answer in what the workspace consistently does, in decisions held in memory or the conversation, and in what a `confirmed` hypothesis backs. Ask only when these are silent or contradict each other, and state what you checked. That more than one option would work is not a question for the user: compare them and recommend one.
 
