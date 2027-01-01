@@ -182,7 +182,7 @@ A plan can hold for everything it names and still fail on something it does not 
 2. Does a setting it changes bind anything other than what the plan means it to? List every unit the setting binds before answering.
 3. Does each build, test or benchmark it relies on exercise what it is evidence for: the build configuration in which the new obligation has to hold, or the changed path itself?
 
-Close each gap in the plan, by bringing in what is missing, leaving out what depends on it, correcting what the setting binds, or adding the missing check to the Step 3 test plan, or ask the user.
+Surface each gap to the user with a proposed resolution: bring in what is missing, leave out what depends on it, correct what the setting binds, or add the missing check to the Step 3 test plan.
 
 ## Step 5 — Plan review gate (mandatory offer)
 
