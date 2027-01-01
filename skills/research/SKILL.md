@@ -112,20 +112,13 @@ One row for each hypothesis Step 2 decided, with columns **Hypothesis**, **Kind*
 ### Plan body
 
 - **Checklist of changes** with exact file paths, function signatures, type definitions
-- **Impact list**: every caller affected and its implicit contract (for use in implementation verification)
-- **Test plan**:
-  - Invariants the new/changed code must satisfy
-  - Tests to add/modify with expected behavior
-  - For new constructors / input paths: tests passing those inputs through every existing public API that could receive them. A new input path without cross-API tests is incomplete.
-  - **Surrogate-probe re-instantiation**: every hypothesis confirmed in Step 2 by a *surrogate* probe (proof-of-concept build, reference implementation, toy fixture standing in for the committed artifact) must emit either an artifact-level Test plan entry that re-runs the check against the committed artifact, or an explicit `surrogate evidence suffices because <reason>` line.
-  - **Perf acceptance criterion** (perf-motivated tasks only): an end-to-end benchmark that provably exercises the changed path, with a before/after (or feature-off/on) comparison, carried forward as a first-class acceptance criterion with the same status as a correctness test. A component-level microbenchmark proves the component win, not the operation win, and does not discharge this. When the win is conditional (neutral on the default build, paying off only under a feature flag / accelerated backend / specific input class), state where it lands rather than implying an unconditional speedup.
-- **Implementation guards** (from confirmed hypotheses; a guard of any kind below that acts against an input or an operation is listed only for a covered row of the Failure scenarios table, its entry naming that row, and the guard implements the row's Handling):
-  - New invariants enforced with assertions, not comments
-  - Paired APIs that must stay consistent (sibling methods)
-  - Constructor validations required
-  - State that needs an explicit field rather than heuristic inference
-- **Derivations** (from confirmed derivational hypotheses): for each specific example whose properties were claimed in the plan, reproduce the derivation in compressed form (defining equations → steps → conclusion). The plan reader should be able to retrace the deduction without re-running Step 2.B.
-- **Conflicts or dependencies between hypotheses** (if any)
+- **Impact list**: every caller affected and its implicit contract
+- **Test plan**: the invariants the new or changed code must satisfy, and the tests to add or modify with expected behavior
+  - The inputs of a new constructor or input path are tested through every existing public API that could receive them.
+  - Every hypothesis confirmed on a stand-in for the committed artifact, such as a proof-of-concept build or a toy fixture, is checked again on the committed artifact, or the plan says why the stand-in suffices.
+  - A change made for speed has an end-to-end benchmark that provably exercises the changed path, before and after, as an acceptance criterion with the status of a correctness test. A microbenchmark of a component does not discharge this. When the win is conditional, for example on a feature flag or an input class, the plan says where it lands.
+- **Implementation guards**: the new invariants to enforce with assertions, not comments, and the guards that implement the Handling of the Failure scenarios table, each naming its row. A guard that acts against an input or an operation is listed only for a covered row.
+- **Derivations** (from confirmed derivational hypotheses): for each specific example whose properties the plan claims, the defining equations, the steps and the conclusion, so that a reader can retrace the deduction
 
 ### Inconclusive / Deferred items (REQUIRED section)
 

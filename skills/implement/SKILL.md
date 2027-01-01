@@ -26,7 +26,7 @@ From the plan, extract:
 
 - **Plan checklist** (units of work)
 - **Impact list** (callers expected to be touched)
-- **Implementation guards** (assertions, paired APIs, constructor validations)
+- **Implementation guards**
 - **Derivations** (specific examples and their deductive properties, already verified in `research`'s Derivational hypotheses step). The list of examples whose properties have been derived defines the **derivationally cleared example set** — examples not on this list are unverified by the plan, regardless of how obvious their properties may seem.
 - **Inconclusive items** with their `probe` and `expected branches`
 - **Deferred items** with their `reason` and `resolution-point`
