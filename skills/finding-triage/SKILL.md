@@ -69,9 +69,9 @@ A valid finding whose resolution is non-local takes `opens-a-question`, and any 
 
 Take the first that fits:
 
-1. The disputed content is not **load-bearing**: the target, taken as a whole across every copy the finding concerns, does not need it → `delete`. Documentation that the questions of `quality-list`'s `documentation-surface` item report is not load-bearing where it stands, whatever the finding says of it; but where it restates another text, `deduplicate`, and where nothing else documents the behavior it is about, move it there.
-2. The finding reports a missing case → add it only where the set of cases is shown to be finite and closed; otherwise `generalize`.
-3. The finding reports that copies of one rule differ → `deduplicate`, not a correction of each copy.
+1. The disputed content is not **load-bearing**: the target, taken as a whole across every copy the finding concerns, does not need it → `delete`. Documentation that the questions of `quality-list`'s `documentation-surface` item report is not load-bearing where it stands, whatever the finding says of it; but where it is restated, `deduplicate`, and where it is off-subject and nothing else documents the behavior it is about, move it to the surface it is about.
+2. The finding reports a case that a rule or a list misses → add it only where the set of cases is shown to be finite and closed; otherwise `generalize`.
+3. The finding reports that one rule is stated in more than one place, whether or not the copies agree → `deduplicate`, not a correction of each copy.
 4. Otherwise → `fix-in-place`.
 
 ## Findings judged against a plan's Failure scenarios section
