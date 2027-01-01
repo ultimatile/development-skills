@@ -30,9 +30,6 @@ Check whether `$ARGUMENTS` names an existing issue or is free text describing a 
 
    - **Test baseline**: build and run existing tests. Record pre-existing failures so later regressions can be distinguished.
    - **Memory recall baseline**: read the harness's memory index (index only) — `MEMORY.md` under Claude Code; for each entry whose one-line description plausibly intersects the work, open and read it. A hypothesis that contradicts an active memory rule is rejected at formation. Where the harness keeps no memory index, the baseline is empty: say so and continue.
-   - **Rule-set baseline**: invoke the `authoritative-text-rules` skill and read its Scope section and Items index in main context; a rule set that does not resolve halts `research`, naming what was looked for. Then read every item body that index lists, deriving the set from the index as that skill directs — skipping that read, and only that read, when the issue and the layout skim above positively establish that every surface the change could touch is excluded by that Scope section. A surface the skim left unenumerated establishes nothing, and the absence of a stated reason to touch a qualifying surface is not an exclusion. A hypothesis that contradicts a loaded item is rejected at formation.
-
-   Whenever a surface the change could touch is found to qualify under that Scope section and the item-body read was skipped, re-run that baseline and return to hypothesis formation, because the hypothesis set was formed without the items. Every other movement on this axis calls for nothing: where a qualifying surface drops out instead, the loaded items constrained hypotheses the drop removes, so none formed under them survives to be wrong.
 
 4. Form hypotheses across three aspects:
 
