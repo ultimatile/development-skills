@@ -13,16 +13,9 @@ Where this file still shows the placeholder `$` followed by `ARGUMENTS`, read it
 
 Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`, put there the directory holding this `SKILL.md`, taken from where this file was loaded.
 
-## Step 0 — Determine issue context
-
-Check whether `$ARGUMENTS` names an existing issue or is free text describing a new task. It names an issue when it is an issue number (`267` or `#267`), alone or followed only by `root:<root>`, the form in which a caller passes the diff root beside the issue number (`267 root:main`); anything else is free text, including text that mentions an issue number.
-
-- **Issue number** → proceed with that issue.
-- **Free text** → use the text as the task description; an issue will be created in Step 7.
-
 ## Step 1 — Read issue/task and form hypotheses
 
-1. For an existing issue, read it with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`, `<n>` being the issue number `$ARGUMENTS` names; when the read exits nonzero, stop and report its message. A run that another run re-enters on the issue investigates what that run re-entered it for, which the calling run holds. For a new task, use the free text.
+1. For an existing issue, read it with `"${CLAUDE_SKILL_DIR}/../read-issue/scripts/read-issue.sh" <n>`, `<n>` being the issue number `$ARGUMENTS` names; when the read exits nonzero, stop and report its message. For a new task, use the free text.
 
 2. Skim the project layout (directory tree, CLAUDE.md, key entry points). Do NOT deep-read files yet.
 
@@ -169,33 +162,18 @@ After Step 3 produces a plan and before the plan goes to the user for approval:
 
 3. **Loop gate**: a rejected plan does not go on. After a `reject`, patch the plan and review it again. After a second, return to Step 1, as for a premise concern. A run reviews its plans at most four times. When the fourth review lets no plan go on, or sooner when you judge that none will hold, stop and post no plan. Report the last verdict and its open findings, why no plan holds, and which part of the issue would. Do not ask the user whether to go on with a rejected plan.
 
-4. **The plan that exits this step is the contract.** Step 7 posts that plan once and does not revise it afterwards; there is no "post then revise" loop. Every revision — this step's, the user's at approval, a discharge, a `gh-body-audit` fix — happens before posting.
+4. **The plan that exits this step is the contract.** Step 6 posts that plan once and does not revise it afterwards; there is no "post then revise" loop. Every revision — this step's, the user's at approval, a discharge, a `gh-body-audit` fix — happens before posting.
 
-## Step 6 — Route the plan, and approve it on the comment route
+## Step 6 — Approve and post the plan
 
-Decide where the plan goes, based on what `$ARGUMENTS` resolves to:
+Post nothing without the user's approval. Where the plan goes depends on what the run was given; when unsure, ask the user.
 
-- **Existing single-scope issue** → Step 7 posts the plan as one comment on it, whatever number of commits the plan spans. An existing issue that already holds a plan for this work (an umbrella's own Phases table or sub-tasks list is not one), an umbrella sub-issue among them, takes this route whatever its body lists, and the new plan says which earlier plan it replaces or amends.
-- **Existing umbrella issue** (the body contains a Phases table or sub-tasks list) → Step 7 files a sub-issue of it. Do not also post the plan as an umbrella comment.
-- **New task** → Step 7 files a new issue.
+- **An issue** → a comment on it. If the issue already holds a plan for this work, the new plan says which plan it replaces or amends.
+- **An umbrella issue** (the body contains a Phases table or sub-tasks list) → a sub-issue of it.
+- **A new task** → a new issue.
 
-When ambiguous, ask the user. Umbrella sub-issue is the default.
+For the last two, hand `file-issue` the plan as the body; it checks the body and asks for approval. A plan of several independently committable changes becomes one issue for each, with `Depends on #N` links: derive each issue's body from the plan and hand it to its own `file-issue` invocation in place of the whole plan.
 
-On the single-scope issue route, discharge the plan's evidence claims per `gh-body-conventions` § Evidence claims. Then run `gh-body-audit` on the plan body with artifact kind `issue`. Any ⚠ blocks presenting the plan on `gh-body-audit` step 4's terms. Present the plan and ask for approval before posting to GitHub. If the user requests changes, revise, re-discharge the plan's evidence claims, re-run `gh-body-audit`, and re-show. If the user declines the plan, post nothing and stop.
+For a comment, do the checks here: discharge the plan's evidence claims per `gh-body-conventions` § Evidence claims, run `gh-body-audit` on it with artifact kind `issue`, where an unresolved ⚠ blocks, and then present the plan for approval. A plan revised at the user's request goes through all of this again. Post the approved plan with `gh-post issue comment <n> --body-file <file>`.
 
-On the umbrella and new-task routes, Step 6 does nothing more: Step 7 hands the plan to `file-issue`.
-
-## Step 7 — Post plan to GitHub
-
-Post the plan on the route Step 6 decided:
-
-- **Existing single-scope issue** → write the plan as approved at Step 6 to a file and run `gh-post issue comment <n> --body-file <file>`, `<n>` being the issue number `$ARGUMENTS` names. The command passes no `--repo`, so it targets the repository Step 1's read of the issue resolved the same way.
-- **Existing umbrella issue** → invoke `file-issue` to file the sub-issue in its `Variants > Umbrella sub-issue` form, handing it the umbrella's issue number, the row of the umbrella's Phases table or sub-tasks list the plan covers, and the plan as the body. When no row covers the plan, or more than one does, ask the user which row to hand. Report each issue number `file-issue` reports.
-- **New task** → invoke `file-issue`, handing it the plan as the body; report each issue number `file-issue` reports.
-
-For a plan that Issue creation rule 1 below splits, that rule says how its parts go to `file-issue`. Where a `file-issue` run files nothing, file nothing more: report the issue numbers filed so far, if any, and stop.
-
-**Issue creation rules** (research-specific; body shape and the language / reference / evidence-claim / exclusion rules come from `gh-body-conventions` via `file-issue`):
-
-1. **Split issues by commit unit.** On the umbrella and new-task routes, each issue corresponds to one atomic, independently committable change, and multi-commit plans become multiple issues with `Depends on #N` links; derive each issue's body from the plan and hand it to its own `file-issue` invocation in place of the whole plan.
-2. **No "rejected alternatives" sections** unless explicitly requested. The Hypotheses section is not one.
+The plan has no "rejected alternatives" section unless the user asks for one.
