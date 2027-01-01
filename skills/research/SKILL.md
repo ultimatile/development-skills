@@ -144,25 +144,17 @@ A plan can hold for everything it names and still fail on something it does not 
 
 Surface each gap to the user with a proposed resolution: bring in what is missing, leave out what depends on it, correct what the setting binds, or add the missing check to the Step 3 test plan.
 
-## Step 5 — Plan review gate (mandatory offer)
+## Step 5 — Plan review gate
 
 After Step 3 produces a plan and before the plan goes to the user for approval:
 
-1. **Always offer `codex-plan-review`** — never silently skip. Phrase it as a recommendation, not a question:
+1. **Run `codex-plan-review`** without asking first, unless the user has said to skip it.
 
-   > "Plan ready. Recommend running `/codex-plan-review` before
-   > approval; type `skip` to bypass, or anything else to run it."
+2. **Triage the findings.** When a finding that is not closed, as `finding-triage` defines closed, puts in doubt an assumption the approach rests on, or its response is or becomes `opens-a-question`, return to Step 1 and do not patch the plan in place for it. For any other finding, patch the plan as its triage directs.
 
-2. **If review runs**: triage the findings; a finding that is closed, as `finding-triage` defines closed, is a concern of neither kind below, and one whose response is or becomes `opens-a-question` is a premise concern, whichever kind the distinction below would give its content.
+3. **Loop gate**: a rejected plan does not go on. After a `reject`, patch the plan and review it again. After a second, return to Step 1. A run reviews its plans at most four times. When the fourth review lets no plan go on, or sooner when you judge that none will hold, stop and post no plan. Report the last verdict and its open findings, why no plan holds, and which part of the issue would. Do not ask the user whether to go on with a rejected plan.
 
-   - **Implementation concerns** (algorithm details, error handling, test coverage gaps, naming): patch the plan in place, taking each finding as its triage directs, and proceed to the loop gate below.
-   - **Premise concerns** (the assumed root cause may be wrong, the described mechanism doesn't match how the code actually fails, a fixture's claimed properties may not hold, an "obvious" derivation is unproven): **return to Step 1**. Do not patch the plan in place — the hypothesis set itself is suspect, and incremental edits perpetuate the bad premise across iterations.
-
-   Distinguishing the two: an implementation concern asks "given the plan's assumptions, is the proposed approach sound?"; a premise concern asks "are the plan's assumptions actually true?". If the reviewer would have given a different answer with empirical evidence in hand, it's a premise concern.
-
-3. **Loop gate**: a rejected plan does not go on. After a `reject`, patch the plan and review it again. After a second, return to Step 1, as for a premise concern. A run reviews its plans at most four times. When the fourth review lets no plan go on, or sooner when you judge that none will hold, stop and post no plan. Report the last verdict and its open findings, why no plan holds, and which part of the issue would. Do not ask the user whether to go on with a rejected plan.
-
-4. **The plan that exits this step is the contract.** Step 6 posts that plan once and does not revise it afterwards; there is no "post then revise" loop. Every revision — this step's, the user's at approval, a discharge, a `gh-body-audit` fix — happens before posting.
+4. **Revise the plan only before Step 6 posts it.**
 
 ## Step 6 — Approve and post the plan
 
