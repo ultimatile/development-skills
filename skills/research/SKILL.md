@@ -65,7 +65,7 @@ Hypotheses split by `kind`. Empirical hypotheses go through probes (Step 2.A). D
 A **disconfirming probe** is a check that looks for a hypothesis's falsifier. Whoever verifies an empirical hypothesis, a subagent or the main context, runs one over all that the hypothesis claims; listing it is not enough.
 
 - **Existing code**: read it. A search alone settles only whether something exists or where it is.
-- **What code does when it runs**: run it, on the case the plan needs and on boundary sizes and types. Reading the code or its documentation does not confirm it.
+- **What code does when it is built or run**: build or run it, on the case the plan needs and on boundary sizes and types. Reading the code or its documentation does not confirm it.
 - **A change that keeps a signature and alters behavior**: check it caller by caller.
 
 A probe changes nothing outside the local machine and nothing that cannot be undone, and it leaves the working tree as it found it.
