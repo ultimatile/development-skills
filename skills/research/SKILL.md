@@ -62,22 +62,20 @@ Hypotheses split by `kind`. Empirical hypotheses go through probes (Step 2.A). D
 
 ### Decisions and disconfirming probes
 
-A **disconfirming probe** is a check that looks for a hypothesis's falsifier. Whoever verifies an empirical hypothesis, a subagent or the main context, runs one unless it cannot run; listing it is not enough. Where the hypothesis claims more than that probe covered, run one over the rest too. A part no probe that ran could tell about is split off as its own `inconclusive` hypothesis. A probe leaves the working tree as it found it.
+A **disconfirming probe** is a check that looks for a hypothesis's falsifier. Whoever verifies an empirical hypothesis, a subagent or the main context, runs one over all that the hypothesis claims; listing it is not enough.
 
-Every verifier of an empirical hypothesis also follows these:
+- **Existing code**: read it. A search alone settles only whether something exists or where it is.
+- **What code does when it runs**: run it, on the case the plan needs and on boundary sizes and types. Reading the code or its documentation does not confirm it.
+- **A change that keeps a signature and alters behavior**: check it caller by caller.
 
-- **For non-trivial existing code, read the code itself.** Shallow grep-only verification is permitted only for trivially mechanical hypotheses (existence checks, file locations).
-- **Runtime probe for behavioral claims.** Behavioral claims (output ordering, return shape, error-path return, ABI / FFI layout, signal handling, performance) need a minimal reproducer — docs reading is corroboration, not verification. Boundary cases (minimal/maximal sizes, type variations, single-element containers) belong here.
-- **Caller-contract verification for change-impact hypotheses.** Classify the change as compile-breaking (new required trait method, type change) or silently semantic (same signature, different behavior). Semantic changes need caller-by-caller verification. Flag any public API with unchecked internal assumptions (pointer arithmetic trusting an offset, a serializer trusting field order, an index trusting contiguity).
+A probe changes nothing outside the local machine and nothing that cannot be undone, and it leaves the working tree as it found it.
 
 An empirical hypothesis completes when it holds one of four **Decisions**:
 
 - `confirmed` — a disconfirming probe ran, could have found the falsifier, and no probe found it.
 - `rejected` — a probe found the falsifier. The plan does not rest on a `rejected` hypothesis.
-- `inconclusive` — no probe that ran could tell.
+- `inconclusive` — no probe that ran could tell. A part of a claim that none could tell about is split off as its own `inconclusive` hypothesis. Its `probe:` names what would decide it and why that did not run.
 - `deferred` — the main context puts it outside the current scope, whatever the probes found.
-
-A probe **cannot run** when it would change anything outside the local machine, when its effect could not be undone afterwards, or when the verifier has no way to run it. Do not run it. In place of a disconfirming probe that cannot run, run another probe these rules allow that can look for the falsifier over all or part of what the hypothesis claims. With no such probe, the hypothesis is `inconclusive`. When a probe that cannot run leaves a hypothesis or a part of it `inconclusive`, the `probe:` says why it cannot run and what it needs.
 
 ### Step 2.A — Empirical hypotheses (subagents)
 
