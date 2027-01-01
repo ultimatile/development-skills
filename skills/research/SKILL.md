@@ -176,62 +176,13 @@ Report the plan back to the main context.
 
 ## Step 4 — Reachability check (mandatory)
 
-A plan can be locally closed yet reach further than the author reasoned about — a new public surface whose semantics depend on consumer code outside scope (Checks 1–3), an enablement that binds compilation units the plan never named (Check 4), a verification probe that covers fewer build configurations than the obligation spans (Check 5), or a performance probe that exercises fewer code paths than the changed path it is trusted to measure (Check 6). `codex-plan-review` and author confidence both miss these — they require looking outward. Any check firing means the plan's reach is not closed; rescope or defer.
+A plan can hold for everything it names and still fail on something it does not name. Ask of the plan:
 
-### Check 1 — Dead-on-arrival state
+1. Does what it delivers hold only if consumer code outside the plan honors it? That is so for a new public symbol when no current or in-plan code branches on its value; storing, copying or returning the value is not branching.
+2. Does a setting it changes bind anything other than what the plan means it to? List every unit the setting binds before answering.
+3. Does each build, test or benchmark it relies on exercise what it is evidence for: the build configuration in which the new obligation has to hold, or the changed path itself?
 
-For each new public symbol (parameter with non-trivial value range, struct field, accessor, method, variant), ask: does any current or in-plan code path **branch on** this symbol's value (`match`, `if`, conditional dispatch, layout reorder, validation)? Pure references — `Clone` copying, accessor exposure, constructor storing — are not branches.
-
-- Real branch exists → proceed.
-- No real branch → dead-on-arrival. Either expand scope (add consumer-side branching to the checklist) or defer the symbol until the consumer materializes.
-
-### Check 2 — Docstring-vocabulary scan
-
-Grep the plan body and proposed docstrings (case-insensitive):
-
-```
-not yet honored | currently restricted | social contract | deferred (mitigation|consumer-side|to a later)
-documented limitation | for future use | in preparation for | analogous to ... cascade
-in a future PR | follow-up issue tracks | when consumers ... | until consumers ...
-```
-
-Each hit admits an out-of-scope dependency. Each must resolve into a `Depends on #N` link (carried in `Inconclusive / Deferred items`), a scope expansion, or a defer / close decision. Hits without a resolution route → return to Step 1 and rescope.
-
-### Check 3 — Local-closure vs contract-closure distinction
-
-Restate the plan's claim in one sentence. Would it still be true if every line of consumer code outside the plan were arbitrary?
-
-- **Local closure**: "constructor stores the data correctly and propagates the order tag" — true regardless of consumers.
-- **Contract closure**: "constructor produces a tensor that downstream operations interpret correctly under the declared order" — only true if consumers honor the tag.
-
-If the user-visible value rests on contract closure and contract closure is out of scope, the plan is mis-scoped. Bring contract closure in or step back to the upstream design decision.
-
-### Check 4 — Shared-scope config reach
-
-When the plan enables a lint / setting / config entry at a **shared scope** (Cargo `[workspace.lints]` or package `[lints]`, a workspace / package / global config file, a compiler-wide flag, any setting inherited by more than the one unit being changed), enumerate **every unit the scope mechanically binds** and confirm the intended target matches the actual reach.
-
-For Cargo, a package `[lints]` table — including `[workspace.lints]` inherited via `[lints] workspace = true` — binds every target kind of that package: lib, bins, integration tests, benches, examples, and the build script (`build.rs`). Each is a separate compilation unit, not just the library. (`[workspace.lints]` binds only member packages that opt in with `[lints] workspace = true`.)
-
-- Reach matches intent → proceed.
-- Reach exceeds intent (the setting is meant for the library but the scope also binds test / bench / example / build-script units) → resolve one of two ways, never by silent acceptance: (a) narrow the scope to a per-unit attribute (e.g. per-lib `#![deny(...)]`); or (b) bring every bound unit into the Step 3 impact / test plan and verify each satisfies the setting. A bound unit that is neither narrowed out nor verified is an unresolved item, not an accepted one.
-
-### Check 5 — Verification-config representativeness
-
-When the plan's safety rests on a probe — "it builds", "the tests pass", "the cycle compiles" — and the same source is compiled under more than one **non-interchangeable configuration** (Rust `--cfg test` vs the non-test build, a feature-gated vs ungated build, C / C++ translation units compiled with macros that change a type's layout or ODR identity, a distinct `target` / `arch`), a passing probe under one configuration does not certify a sibling. The configurations look interchangeable but can produce distinct type instances / ABIs, so an obligation that binds in configuration B is untouched by a probe that ran configuration A.
-
-Identify the configuration where the **new** obligation binds and confirm the probe exercises THAT configuration:
-
-- Probe runs the binding configuration → proceed.
-- Probe runs only a sibling ("does it build", an integration target linking the non-test build, the ungated build) while the obligation binds elsewhere (the crate's own `--cfg test` unit tests, the gated build) → not certified. Name the binding-configuration probe and add it to the Step 3 test plan, or step back to a structure that keeps the obligation inside one configuration.
-
-### Check 6 — Benchmark-reach check
-
-When the plan cites a benchmark (existing or new) as evidence for a performance claim, confirm the benchmark provably executes the changed code — inputs that hit the changed branch, not a fast-path that bypasses it. A benchmark that misses the changed path reads as coverage but certifies nothing about it — worse than no benchmark, because "benches pass" looks like confirmation. A component-level microbenchmark is not an end-to-end reach: it proves the component win, not that any operation dominated by the changed path improved.
-
-- Benchmark provably reaches the changed path → proceed.
-- Benchmark misses it (fast-path bypass, inputs that never enter the changed branch), or the only evidence is an isolated-component microbench → not certified. Add an end-to-end benchmark that reaches the path to the Step 3 test plan, or name the different public operation — one dominated by the changed path — that will serve as the perf probe.
-
-Output: **clean** (proceed to Step 5) or **flagged** (list firings + proposed resolution + surface to user).
+Surface each gap to the user with a proposed resolution: bring in what is missing, leave out what depends on it, correct what the setting binds, or add the missing check to the Step 3 test plan.
 
 ## Step 5 — Plan review gate (mandatory offer)
 
