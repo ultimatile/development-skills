@@ -142,7 +142,7 @@ If none, write `Inconclusive / Deferred items: none identified` explicitly.
 
 ### Settle choices before asking the user
 
-Before putting a choice to the user, look for its answer in what the workspace consistently does, in decisions held in memory or the conversation, and in what a `confirmed` hypothesis backs. Ask only when these are silent or contradict each other, and state what you checked. That more than one option would work is not a question for the user: compare them and recommend one.
+Before putting a choice to the user, look for its answer in what the workspace consistently does, in decisions held in memory or the conversation, and in what a `confirmed` hypothesis backs. Ask only when these are silent or contradict each other, and state what you checked. That more than one option would work is not a question: it is analysis you owe the user.
 
 ## Step 4 — Reachability check (mandatory)
 
