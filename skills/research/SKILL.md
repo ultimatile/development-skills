@@ -90,7 +90,7 @@ Subagent contract:
 The main context, not a subagent, settles each `derivational` hypothesis by deduction, not by reading code:
 
 1. **State the defining equations, axioms or specification clauses** the claim rests on, quoted from an external source or reproduced from the project.
-2. **Derive the claimed property from them** in steps a reader can retrace. When the closed form is too messy, a scratch script outside the project tree that checks the claim against an oracle, such as a published value or a closed-form spec, is the derivation.
+2. **Derive the claimed property from them** in steps a reader can retrace. When the closed form is too messy, reduce the claim to a numerical identity against an oracle, such as a published value or a closed-form spec, and run a scratch script outside the project tree; this is the derivation.
 3. **Attempt a counterexample**: from the same equations, try to construct an instance for which the claim fails.
 
 Its Decision is one of the four above: `confirmed` when the derivation is complete and the counterexample attempt failed, `rejected` when that attempt succeeded, `inconclusive` when an axiom is missing, a specification is ambiguous or conventions conflict, with the missing piece as a `probe:` for Step 2.A. Writing the code in the project and checking whether it works does not settle it.
