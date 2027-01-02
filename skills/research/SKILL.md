@@ -32,16 +32,9 @@ Where this file still shows the placeholder `$` followed by `{CLAUDE_SKILL_DIR}`
 
 5. Each hypothesis names its **falsifier**: a concrete observation or counterexample that would defeat it.
 
-6. **Tag each hypothesis with a `kind`:**
+6. **Tag each hypothesis with a `kind`**: `derivational` when deduction from definitions, equations or axioms settles it, so that it would be true or false even if the codebase did not exist; `empirical` when it has to be looked up or observed, in code, in a run, in git history, in what a specification says or in an external API. If the plan attaches deductive properties to a concrete example ("this example is symmetric / non-degenerate / exercises the multi-X path"), each property MUST be a separate `derivational` hypothesis, however obvious it looks.
 
-   - `empirical` — resolved by reading code, running tests, observing runtime, inspecting git history, querying spec / external API / caller behavior. Probes in Step 2 handle these.
-   - `derivational` — resolved by deductive reasoning from defining equations / type laws / protocol axioms / mathematical or physical first principles. The truth value of a derivational hypothesis does not depend on the state of the codebase; reading more code will not resolve it. Step 2 handles these in the main context, not via subagents.
-
-   Disambiguation test: "if the codebase did not exist, would the claim still have a definite truth value?" Yes → derivational. No → empirical.
-
-7. **Specific-example claim sweep (REQUIRED when applicable).** If the plan attaches deductive properties to a concrete example ("this example is symmetric / non-degenerate / exercises the multi-X path"), each property MUST be a separate `derivational` hypothesis — "obvious" is not an exemption. Form: "Example E has property P, derivable from E's defining equations / specification."
-
-8. **Present hypotheses to the user for approval before Step 2.** Show the `kind` tag and the falsifier for each. The user can narrow or widen scope, split into sub-issues, or correct mis-classifications.
+7. **Present the hypotheses to the user for approval before Step 2**, each with its `kind` and its falsifier. The user can narrow or widen scope or split into sub-issues.
 
 ## Step 2 — Verify hypotheses
 
