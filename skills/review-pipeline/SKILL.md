@@ -129,7 +129,7 @@ Runs only after the user has merged.
 
   1. **Oscillation check.** Take each finding of the latest triage whose response is a local edit through **Oscillation detection** before fixing; where that rule escalates, halt and follow the escalation order below — do NOT fix or done-check.
   2. Take each finding that is not closed as its triage directs. If every finding of the latest triage is now closed and no edit has been made since the last `/done-check`, the loop ends here; this takes precedence over the rules below against skipping done-check and codex review.
-  3. Run `/done-check` in delta mode, against the previous audit's rows and concerns, with the root stated at pipeline entry.
+  3. Run `/done-check`, with the root stated at pipeline entry.
   4. Run `/stage-commit-push`.
   5. Re-run the review (fresh, full review — no bias from previous iteration).
   6. Preserve the topics of the findings just fixed for the next oscillation check.

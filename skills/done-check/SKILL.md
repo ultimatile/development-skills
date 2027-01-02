@@ -182,9 +182,11 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
    A return that is exactly one row per predicted slug and no others passes. Any other return — a slug missing, duplicated, or outside the set — gets one re-dispatch of that auditor with its prompt unchanged. If the second return still does not match, surface to the user, naming the offending slugs; do not proceed with that lane incomplete, and do not emit the table. However it failed to match, the return is not the row set the domain needs: a missing slug leaves the domain unfillable outright, and a duplicated or out-of-set row says the auditor worked some set other than the one predicted, so none of what it returned is known to cover that set.
 
-   Main context's contextual-lane rows take no such check. That holds whatever the report shape, delta runs included.
+   Main context's contextual-lane rows take no such check.
 
    Triage, under `finding-triage`, every concern a ⚠ row reports, whatever its source, and every cross-cutting concern. Each concern records its own validity and response as that skill's **Recording the fields** states — in the row's Note, or beside the cross-cutting concern — so a row reporting two concerns carries two triages. A subagent's ⚠ given validity `false-positive` notes explicitly why (e.g., "the input this row says is unhandled is ruled out by a constraint established in conversation"): the subagent's literal interpretation is wrong because it lacked context, but this should be rare and worth paper-trailing. Per `finding-triage`, do NOT silently override — false-positive classification is itself a triage step that the user can challenge.
+
+   The latest triage from an earlier audit of the same change carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged — and any local edit it holds is recorded and has not been made. Anything else takes fresh triage.
 
    The rule clause a subagent row quotes is what main context judges the ⚠ against, and in step 5 what it fixes against, for every row whose body step 2 forbids this audit to load into main context. `ported-code-attribution` falls outside that: step 3 opens its body here. When a row that needs a quoted clause carries none, re-dispatch that auditor once with its prompt unchanged; its return replaces the first, as an unmatched coverage check's does. If the replacing return raises the same ⚠ and still quotes no clause, leave the row ⚠ with that noted, and close it through step 5 like any other.
 
@@ -194,7 +196,7 @@ Post-hoc audit against the current diff. This skill is the **runner**; item defi
 
 5. If any ⚠ remains, take each concern as its triage directs before proceeding. State concretely what will change. Do not proceed until each concern is resolved or closed, as `finding-triage` defines closed. A deferral closes the concern's handling, not its verdict: the row stays ⚠ with the deferral recorded in its Note.
 
-6. Report the audit table, followed by any cross-cutting concerns and their triage. Only a run that reaches this step emits a table at all: every halt above — a rule set that is not under `<SKILLS_DIR>`, a coverage check still unmatched after its re-dispatch — ends the run without one, however many such halts the steps above come to hold. Delta mode narrows this report rather than removing it (below).
+6. Report the audit table, followed by any cross-cutting concerns and their triage. Only a run that reaches this step emits a table at all: every halt above — a rule set that is not under `<SKILLS_DIR>`, a coverage check still unmatched after its re-dispatch — ends the run without one, however many such halts the steps above come to hold.
 
 ## Output format
 
@@ -211,19 +213,3 @@ self-audit: <commit-range or "uncommitted">
 ```
 
 The table's row domain is every item in the `<SKILLS_DIR>/quality-list/SKILL.md` Items index, in index order, followed — when step 2's firing rule dispatched auditor 2 — by every item in the `<SKILLS_DIR>/authoritative-text-rules/SKILL.md` Items index, in that index's order. One row per item, and no rows outside the two domains. The rows above illustrate the format and the result vocabulary (✅ pass / ⚠ concern / ⊘ N/A), not the full set. Each block is generated from its own index, never maintained as an independent list.
-
-## Delta mode
-
-A caller may ask for the audit in **delta mode**. The narrowing is of the report, not of the audit: every step above runs in full, and the step 5 gate binds every ⚠ and every cross-cutting concern this audit produced, reported or not.
-
-The baseline is an input, not a memory. This skill records nothing between runs, so the caller asking for delta mode supplies the earlier audit's rows and concerns with the request. Asked for delta mode with no baseline, the run reports in full.
-
-Against that baseline, report:
-
-- every row whose verdict differs from it,
-- every ⚠ this audit raised to which no baseline triage carries forward,
-- every cross-cutting concern this audit returned.
-
-This is the exception to the row domain above: a delta report carries only these rows, not one per indexed item.
-
-A triage the baseline records carries forward only when the concern is the same one — the item, the location, and the literal text cited as violating the rule all unchanged — and any local edit it holds is recorded, as `finding-triage`'s **Recording the fields** requires, and has not been made. Anything else is a new ⚠ and takes fresh triage, however the verdict reads. Keying on the verdict alone would let a fresh concern inherit a deferral granted to a different one.
