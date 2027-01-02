@@ -143,12 +143,7 @@ Runs only after the user has merged.
 
 - **Prerequisite change.** When a valid finding's fix is a change that must land on the root as a PR of its own before this change, ask the user, before acting on the finding, whether to stop this run and land that change first, recommending who should make that PR.
 
-- **Done-check delta mode.** `done-check` defines the mode, what a delta report carries, and what its step 5 gate binds. Satisfy that gate before the subsequent `/stage-commit-push` rather than only the ⚠ the delta printed. Pay special attention to:
-
-  - `paired-artifact-drift`: every comment / docstring / PR-body sentence touched by or referring to the fixed code must still be accurate. Accuracy is not the whole test: a fix that answers a reviewer by *qualifying* a documented behavior — admitting a case the doc did not — strands every unqualified statement of that behavior elsewhere, which an accuracy check over the fix's own text never looks at. Run the item's **Qualification completeness** sweep on those fixes. Fix loops generate this class, which the first-pass audit cannot pre-empt: the caveat does not exist yet for the earlier text to contradict.
-  - `completion-hygiene`: pre-commit hooks catch lint / fmt / line count, but the fix may have added stray `dbg!` / `println!` / scratch test code.
-  - `behavior-coverage`: a fix that edits a docstring / module doc stating a behavioral guarantee can silently widen it to sibling symbols, creating a per-symbol coverage obligation the previous audit never saw. Run the delta pass as a fresh `done-check` (subagent) invocation rather than informal doc-truth reasoning — confirming the broadened claim is *true* does not confirm each newly-covered symbol is *tested*.
-  - The PR description: if a fix invalidates a claim in the description (e.g., "previously-missed mutant is now caught" became "now excluded"), update the description in the same iteration, re-discharge it per `gh-body-conventions` § Evidence claims, and re-run `/gh-body-audit` against the result before posting it.
+- **PR description.** If a fix invalidates a claim in the description, update the description in the same iteration, re-discharge it per `gh-body-conventions` § Evidence claims, and re-run `/gh-body-audit` against the result before posting it.
 
 - **Never skip codex review.** Even for small fixes, run the full loop.
 
